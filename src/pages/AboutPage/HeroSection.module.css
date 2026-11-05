@@ -1,0 +1,66 @@
+.hero {
+  --edge: min(19vw, 22rem);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-height: min(calc(100svh - var(--header-height)), 60rem);
+  padding: clamp(2.5rem, 5svh, 4rem) calc(var(--edge) + 0.75rem) clamp(6rem, 23svh, 13rem);
+  color: var(--color-ink);
+  background: var(--color-background);
+  text-align: center;
+}
+
+.copy {
+  width: min(100%, 51rem);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.eyebrow, .title, .intro {
+  margin: 0;
+  animation: fade-up 680ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.eyebrow {
+  font-size: clamp(0.875rem, 1.4vw, 1.25rem);
+  letter-spacing: 0.14em;
+}
+
+.title {
+  margin-top: 0.625rem;
+  font-size: clamp(2.75rem, 6.67vw, 6rem);
+  font-weight: 900;
+  line-height: 1.04;
+  animation-delay: 80ms;
+}
+
+.intro {
+  margin-top: clamp(1.25rem, 2.1vw, 2rem);
+  font-size: clamp(1.0625rem, 1.67vw, 1.5rem);
+  line-height: 1.25;
+  animation-delay: 170ms;
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 767px) {
+  .hero {
+    --edge: 9vw;
+    padding-block: clamp(2rem, 9svh, 5rem) clamp(3rem, 14svh, 7rem);
+  }
+
+  .title { font-size: clamp(2.25rem, 11vw, 3.25rem); }
+  .intro { line-height: 1.5; }
+}
+
+@media (max-height: 520px) {
+  .hero { padding-block: 2rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eyebrow, .title, .intro { animation: none; }
+}

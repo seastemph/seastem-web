@@ -45,7 +45,7 @@
 .brand img {
   display: block;
   width: 231px;
-  height: 30px;
+  height: auto;
 }
 
 .navList,

@@ -50,7 +50,13 @@ The compact FAQ rows keep one answer open at a time and use 280ms natural-height
 
 Decorative autoplay pauses offscreen and in hidden tabs. Reduced motion shows static artwork and testimonial cards with immediate disclosures. Missing observers leave sections readable and testimonials in a static grid. All testimonial quotes and FAQ answers remain clearly marked preview content awaiting approval.
 
-The discovery-call link opens /contact. About, Services, Packages, Portfolio, FAQs, and Contact remain coming-soon pages. Footer service links open /services; social labels remain unlinked until official destinations are supplied. Placeholder and not-found routes use noindex, while navigating home restores index, follow.
+The About Us heading and introduction fade up between two SVG side waves. Each side has four gradient bands whose outlines roll independently on 14–24 second loops. The waves stay inside the side margins, pause offscreen or in hidden tabs, and use static curves when reduced motion is enabled.
+
+Values and Digital Solutions share one animated SVG divider: pale bands on the Values side and a curved navy underside above Digital Solutions. When the process grid reaches the viewport midpoint, its four cards fade up once, starting 300ms apart. The “Why choose us” panel stays still and its “Let’s Talk” link opens /contact. On phones the cards and panel stack, and reduced motion shows the content immediately.
+
+The About page ends with a navy “Work with Seastem” banner linking to /contact. Three cyan lines ripple in its lower-right corner and stay still with reduced motion. On narrow screens the contact button sits below the copy.
+
+Home and About Us use `index, follow`. Services, Packages, Portfolio, FAQs, Contact, and the not-found route use `noindex, follow`. The discovery-call link opens /contact. Footer service links open /services, and social labels remain unlinked until official destinations are supplied.
 
 ## Before production launch
 

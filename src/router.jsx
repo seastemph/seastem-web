@@ -29,7 +29,15 @@ const router = createBrowserRouter([
           noindex: false,
         },
       },
-      { path: 'about', Component: AboutPage, handle: placeholderMetadata('About') },
+      {
+        path: 'about',
+        Component: AboutPage,
+        handle: {
+          title: 'About Us | Seastem',
+          description: 'Learn how Seastem helps small and growing businesses with websites, marketing, and automation, starting with their needs.',
+          noindex: false,
+        },
+      },
       { path: 'services', Component: ServicesPage, handle: placeholderMetadata('Services') },
       { path: 'packages', Component: PackagesPage, handle: placeholderMetadata('Packages') },
       { path: 'portfolio', Component: PortfolioPage, handle: placeholderMetadata('Portfolio') },

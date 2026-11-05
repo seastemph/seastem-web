@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import logo from '../assets/brand/logo-footer.png'
+import logo from '../assets/brand/seastem-logo.svg'
 import { companyLinks, marketingServices, websiteServices, socialLinks } from '../config/navigation.js'
 import styles from './Footer.module.css'
 
@@ -36,7 +36,9 @@ export default function Footer() {
         </div>
       </div>
 
-      <img className={styles.wordmark} src={logo} width="1440" height="193" alt="" loading="lazy" />
+      <div className={styles.wordmark}>
+        <img src={logo} width="1380" height="168" alt="" loading="lazy" />
+      </div>
     </footer>
   )
 }

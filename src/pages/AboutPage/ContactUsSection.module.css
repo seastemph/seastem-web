@@ -1,0 +1,89 @@
+.section {
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  width: min(112rem, calc(100% - 2 * clamp(1rem, 4.2vw, 5rem)));
+  margin: 0 auto clamp(2rem, 4vw, 4rem);
+  overflow: hidden;
+  border-radius: clamp(1.25rem, 2vw, 2.25rem);
+  color: #f7fbfe;
+  background: linear-gradient(108deg, #103f59, #123b54);
+  scroll-margin-top: calc(var(--header-height) + 1rem);
+}
+
+.contours {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 24%;
+  aspect-ratio: 2.9;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.content {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(1.25rem, 2.35cqw, 2.75rem);
+  min-height: clamp(13.75rem, 20.2cqw, 22.6rem);
+  padding: clamp(2rem, 3.8cqw, 4.5rem) clamp(1.25rem, 4.15cqw, 4.65rem);
+  overflow-wrap: anywhere;
+}
+
+.eyebrow {
+  margin: 0 0 clamp(0.7rem, 1.15cqw, 1.25rem);
+  color: #8bd7ed;
+  font-size: clamp(0.8125rem, 1.52cqw, 1.7rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(2.125rem, 4.25cqw, 4.8rem);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1.06;
+  text-wrap: balance;
+}
+
+.description {
+  margin: clamp(0.85rem, 1.18cqw, 1.35rem) 0 0;
+  font-size: clamp(1.0625rem, 2cqw, 2.25rem);
+  font-weight: 520;
+  letter-spacing: -0.022em;
+  line-height: 1.35;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7em;
+  justify-self: start;
+  min-height: max(2.75rem, 4.8cqw);
+  max-width: 100%;
+  padding: 0.55em 1.15em;
+  border-radius: clamp(0.55rem, 1cqw, 1.1rem);
+  color: #103e58;
+  background: #d9f1fb;
+  font-size: clamp(1.0625rem, 2.1cqw, 2.35rem);
+  font-weight: 730;
+  line-height: 1.2;
+  text-decoration: none;
+}
+.button:hover { background: #effaff; }
+.button:focus-visible { outline: 3px solid white; outline-offset: 4px; }
+
+@container (max-width: 52rem) {
+  .content {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.4rem;
+    padding-block-end: max(2.25rem, 8cqw);
+  }
+  .contours { width: 32%; }
+}

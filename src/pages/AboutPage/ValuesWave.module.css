@@ -1,0 +1,8 @@
+.wave {
+  display: block;
+  width: 100%;
+  height: clamp(10rem, 38.2vw, 40rem);
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}

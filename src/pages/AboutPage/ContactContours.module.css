@@ -1,0 +1,15 @@
+.art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  fill: none;
+  stroke: #82d8ed;
+  stroke-width: 1.8px;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+@media (max-width: 43.99rem) {
+  .art { stroke-width: 1.4px; }
+}

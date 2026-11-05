@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
-import logo from '../assets/brand/logo-navbar.png'
+import logo from '../assets/brand/seastem-logo.svg'
 import { navLinks, socialLinks } from '../config/navigation.js'
 import styles from './Navbar.module.css'
 
@@ -98,7 +98,7 @@ export default function Navbar() {
       <div className={`${styles.panel} ${isScrolled ? styles.scrolled : ''}`}>
         <div className={styles.inner}>
           <Link to="/" className={styles.brand} aria-label="Seastem home" onClick={() => setOpenRouteKey(null)}>
-            <img src={logo} width="231" height="30" alt="Seastem" />
+            <img src={logo} width="231" height="28" alt="Seastem" />
           </Link>
 
           <button
