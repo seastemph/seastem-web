@@ -19,13 +19,13 @@ export const marketingServices = [
   'Social Media Management',
   'Search Engine Optimization',
   'Email Marketing',
-].map((label) => ({ label, to: '/services' }))
+].map((label) => ({ label, to: '/services#marketing-services' }))
 
 export const websiteServices = [
   'UI/UX Design',
   'Website Development',
   'Custom Applications',
-].map((label) => ({ label, to: '/services' }))
+].map((label) => ({ label, to: '/services#website-services' }))
 
 // Add official profile destinations here when they are available.
 export const socialLinks = [

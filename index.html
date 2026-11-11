@@ -10,6 +10,19 @@
     <title>Seastem | Your Partner in Digital Growth</title>
   </head>
   <body>
+    <!-- Netlify registers these contact fields at deploy time; React renders the visible form. -->
+    <form id="contact-registration" name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden>
+      <input name="bot-field" />
+      <input name="name" />
+      <input type="email" name="email" />
+      <input name="business" />
+      <input type="tel" name="phone" />
+      <textarea name="message"></textarea>
+    </form>
+    <form id="newsletter-registration" name="newsletter" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden>
+      <input name="bot-field" />
+      <input type="email" name="email" />
+    </form>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

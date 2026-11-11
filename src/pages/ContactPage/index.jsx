@@ -1,5 +1,11 @@
-import PageNotice from '../../components/PageNotice.jsx'
+import LetsTalkSection from './LetsTalkSection.jsx'
+import SubscribeSection from './SubscribeSection.jsx'
 
 export default function ContactPage() {
-  return <PageNotice title="Let’s connect" />
+  return (
+    <>
+      <LetsTalkSection />
+      <SubscribeSection />
+    </>
+  )
 }

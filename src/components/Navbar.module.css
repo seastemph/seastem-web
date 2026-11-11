@@ -48,8 +48,7 @@
   height: auto;
 }
 
-.navList,
-.socials {
+.navList {
   display: flex;
   align-items: center;
   list-style: none;
@@ -65,7 +64,7 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  color: var(--color-ink, #103f5d);
+  color: #0E3E61;
   font-size: 24px;
   line-height: 1.25;
   font-weight: 400;
@@ -78,30 +77,6 @@
 
 .navLink:hover {
   text-decoration-color: currentColor;
-}
-
-.scrolled .navLink {
-  color: #333;
-}
-
-.socials {
-  gap: 14px;
-  flex-shrink: 0;
-  color: #454e59;
-}
-
-.socialIcon {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border: 1px solid currentColor;
-  border-radius: 50%;
-}
-
-.socialIcon svg {
-  width: 27px;
-  height: 27px;
 }
 
 .menuButton,

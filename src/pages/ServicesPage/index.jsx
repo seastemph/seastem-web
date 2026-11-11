@@ -1,5 +1,11 @@
-import PageNotice from '../../components/PageNotice.jsx'
+import ServicesHero from './ServicesHero.jsx'
+import ServiceTypesSection from './ServiceTypesSection.jsx'
 
 export default function ServicesPage() {
-  return <PageNotice title="Our services" />
+  return (
+    <>
+      <ServicesHero />
+      <ServiceTypesSection />
+    </>
+  )
 }

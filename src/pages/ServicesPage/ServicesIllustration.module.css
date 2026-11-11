@@ -1,0 +1,106 @@
+.illustration {
+  min-width: 0;
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* The padded viewBox leaves room for motion at the illustration edges. */
+@media (prefers-reduced-motion: no-preference) {
+  .phone,
+  .codeBadge,
+  .megaphone,
+  .social,
+  .email,
+  .search,
+  .hashtag,
+  .audience,
+  .share {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: float var(--float-duration, 9s) ease-in-out infinite;
+    animation-delay: var(--float-delay, 0s);
+    animation-play-state: var(--illustration-play-state, paused);
+  }
+
+  .phone {
+    --float-duration: 10s;
+    --float-delay: -2s;
+    --float-x: 3px;
+    --float-y: -7px;
+    --float-turn: 1deg;
+  }
+
+  .codeBadge {
+    --float-duration: 8s;
+    --float-delay: -5s;
+    --float-x: -4px;
+    --float-y: 6px;
+    --float-turn: -1.5deg;
+  }
+
+  .megaphone {
+    --float-duration: 11s;
+    --float-delay: -6s;
+    --float-x: 3px;
+    --float-y: -5px;
+    --float-turn: -1.5deg;
+  }
+
+  .social {
+    --float-duration: 9s;
+    --float-delay: -3s;
+    --float-x: -2px;
+    --float-y: -7px;
+    --float-turn: 1.5deg;
+  }
+
+  .email {
+    --float-duration: 12s;
+    --float-delay: -8s;
+    --float-x: 3px;
+    --float-y: 6px;
+    --float-turn: 1deg;
+  }
+
+  .search {
+    --float-duration: 8.5s;
+    --float-delay: -1s;
+    --float-x: -4px;
+    --float-y: -4px;
+    --float-turn: -1deg;
+  }
+
+  .hashtag {
+    --float-duration: 7.5s;
+    --float-delay: -4s;
+    --float-x: 3px;
+    --float-y: -6px;
+    --float-turn: 2deg;
+  }
+
+  .audience {
+    --float-duration: 10.5s;
+    --float-delay: -7s;
+    --float-x: -2px;
+    --float-y: 5px;
+    --float-turn: -1.5deg;
+  }
+
+  .share {
+    --float-duration: 9.5s;
+    --float-delay: -5.5s;
+    --float-x: 4px;
+    --float-y: -5px;
+    --float-turn: 1deg;
+  }
+}
+
+@keyframes float {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  50% { transform: translate(var(--float-x), var(--float-y)) rotate(var(--float-turn)); }
+}

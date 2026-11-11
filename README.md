@@ -21,6 +21,10 @@ For a manual deployment, run `npm run build`, then upload the generated `dist` f
 
 After deploying, open `/about` directly and refresh it to verify the route fallback. These settings follow [Netlify's Vite guidance](https://docs.netlify.com/build/frameworks/framework-setup-guides/vite/) and [SPA rewrite guidance](https://docs.netlify.com/manage/routing/redirects/rewrites-proxies/).
 
+For the contact page, enable [form detection](https://docs.netlify.com/manage/forms/setup/#enable-form-detection) before deploying. Inquiries appear under `contact` and newsletter signup requests under `newsletter` in Netlify. Keep each static form in `index.html` in sync with its visible React form. With `npm run dev`, the localhost contact form can send to the sheet using the private URL in your project’s `.env`. Newsletter requests are collected separately in production.
+
+To send verified contact inquiries to the **EMAIL INQUIRIES** Google Sheet, follow the [spreadsheet connection and verification steps](integrations/contact-inquiries/README.md). This integration needs a deployment that includes Netlify Functions.
+
 ## Organization
 
 - `src/main.jsx` mounts the application; `src/App.jsx` provides the router.
@@ -56,7 +60,9 @@ Values and Digital Solutions share one animated SVG divider: pale bands on the V
 
 The About page ends with a navy “Work with Seastem” banner linking to /contact. Three cyan lines ripple in its lower-right corner and stay still with reduced motion. On narrow screens the contact button sits below the copy.
 
-Home and About Us use `index, follow`. Services, Packages, Portfolio, FAQs, Contact, and the not-found route use `noindex, follow`. The discovery-call link opens /contact. Footer service links open /services, and social labels remain unlinked until official destinations are supplied.
+The Services page has two illustrated rows beneath a layered wave: Website Services and Marketing Services. Each links to its respective package type on the placeholder Packages page. The discovery call button opens /contact, and the footer’s service links open their matching rows.
+
+Home, About Us, Services, and Contact use `index, follow`. Packages, Portfolio, FAQs, and the not-found route use `noindex, follow`. Social labels remain unlinked until official destinations are supplied.
 
 ## Before production launch
 

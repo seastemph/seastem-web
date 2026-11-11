@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="contact-ocean" viewBox="0 0 1440 460" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="deep" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#073452"/>
+      <stop offset=".23" stop-color="#6f9fbc"/>
+      <stop offset=".42" stop-color="#b1daf0"/>
+      <stop offset="1" stop-color="#cee7f3"/>
+    </linearGradient>
+    <linearGradient id="near" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#073858"/>
+      <stop offset=".24" stop-color="#366985"/>
+      <stop offset=".55" stop-color="#a9d4e9"/>
+      <stop offset="1" stop-color="#cde6f2"/>
+    </linearGradient>
+    <linearGradient id="fade-right">
+      <stop offset=".52" stop-color="white"/>
+      <stop offset=".75" stop-color="black"/>
+    </linearGradient>
+    <mask id="shoreline">
+      <rect x="-160" y="-80" width="1760" height="660" fill="url(#fade-right)"/>
+    </mask>
+    <linearGradient id="pearl" x1=".25" y1="0" x2=".53" y2="1">
+      <stop stop-color="#f6f6f3"/>
+      <stop offset=".43" stop-color="#dfecf1"/>
+      <stop offset="1" stop-color="#acdaed"/>
+    </linearGradient>
+    <linearGradient id="shoal" x2=".12" y2="1">
+      <stop stop-color="#aedaf0"/>
+      <stop offset=".62" stop-color="#c0e1ef"/>
+      <stop offset="1" stop-color="#e4f2f9"/>
+    </linearGradient>
+    <linearGradient id="wash" x2=".18" y2="1">
+      <stop stop-color="#f9faf9"/>
+      <stop offset=".63" stop-color="#dcebF1"/>
+      <stop offset="1" stop-color="#c6e4f1"/>
+    </linearGradient>
+  </defs>
+  <style>
+    /* The resting silhouettes also provide the ends of each loop. Only their
+       crests change; the filled bases always extend beyond the viewport. */
+    @media (prefers-reduced-motion: no-preference) {
+      #contact-ocean .swell { animation: contact-swell 16s ease-in-out infinite; }
+      #contact-ocean .near { animation: contact-near 13s -1.3s ease-in-out infinite; }
+      #contact-ocean .pearl { animation: contact-pearl 15s -2s ease-in-out infinite; }
+      #contact-ocean .shoal { animation: contact-shoal 12s -1s ease-in-out infinite; }
+      #contact-ocean .wash { animation: contact-wash 14s -2s ease-in-out infinite; }
+    }
+    @keyframes contact-swell {
+      34% { d: path("M-160 410 C45 286 183 212 406 190 S686 330 833 350 C988 375 1120 186 1190 100 S1364 -19 1600 150 V560 H-160Z"); }
+      67% { d: path("M-160 424 C57 338 208 235 444 235 S738 405 900 371 C1053 339 1167 166 1262 70 S1447 38 1600 126 V560 H-160Z"); }
+    }
+    @keyframes contact-near {
+      34% { d: path("M-160 436 C30 295 209 217 396 221 S627 374 797 359 S1021 271 1160 183 V560 H-160Z"); }
+      67% { d: path("M-160 455 C64 334 223 247 450 240 S701 421 873 386 S1088 290 1160 183 V560 H-160Z"); }
+    }
+    @keyframes contact-pearl {
+      34% { d: path("M-160 454 C-11 390 106 336 263 330 S479 345 588 458 S777 551 920 436 C1024 352 1061 212 1171 207 S1318 233 1427 297 S1541 322 1600 300 V568 H-160Z"); }
+      67% { d: path("M-160 453 C-10 425 175 362 336 364 S545 415 650 484 S827 559 961 453 C1062 371 1118 253 1230 230 S1408 279 1469 321 S1550 328 1600 300 V568 H-160Z"); }
+    }
+    @keyframes contact-shoal {
+      34% { d: path("M-160 492 C-16 417 132 360 289 353 S501 383 609 486 S815 554 966 444 C1101 345 1172 250 1276 251 S1414 313 1493 319 S1563 321 1600 315 V568 H-160Z"); }
+      67% { d: path("M-160 500 C-7 446 186 384 350 382 S539 421 668 510 S860 578 1024 456 C1155 358 1233 281 1333 284 S1453 344 1509 341 S1563 326 1600 315 V568 H-160Z"); }
+    }
+    @keyframes contact-wash {
+      34% { transform: translate(-44px, -10px); }
+      67% { transform: translate(27px, 9px); }
+    }
+  </style>
+  <path class="swell" fill="url(#deep)"
+    d="M-160 422 C31 308 201 224 428 215 S711 394 870 370 C1020 347 1135 166 1218 80 S1391 -17 1600 132 V560 H-160Z"/>
+  <path class="near" fill="url(#near)" mask="url(#shoreline)"
+    d="M-160 449 C55 310 219 230 419 231 S655 400 833 384 S1053 284 1160 183 V560 H-160Z"/>
+  <path class="pearl" fill="url(#pearl)"
+    d="M-160 454 C-5 408 146 345 296 348 S499 372 611 473 S802 554 939 445 C1044 361 1093 224 1197 217 S1366 246 1440 302 S1545 325 1600 300 V568 H-160Z"/>
+  <path class="shoal" fill="url(#shoal)"
+    d="M-160 494 C-9 433 153 372 312 372 S522 401 633 495 S836 563 993 451 C1122 356 1201 265 1303 267 S1430 330 1500 328 S1563 323 1600 315 V568 H-160Z"/>
+  <path class="wash" fill="url(#wash)"
+    d="M-160 510 C27 462 140 423 278 433 S490 486 610 533 S838 587 1010 519 C1114 477 1161 391 1244 373 S1371 396 1443 427 S1547 442 1600 430 V568 H-160Z"/>
+</svg>

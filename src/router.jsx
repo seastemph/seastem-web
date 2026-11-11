@@ -38,11 +38,27 @@ const router = createBrowserRouter([
           noindex: false,
         },
       },
-      { path: 'services', Component: ServicesPage, handle: placeholderMetadata('Services') },
+      {
+        path: 'services',
+        Component: ServicesPage,
+        handle: {
+          title: 'Website & Marketing Services | Seastem',
+          description: 'Explore Seastem’s website and marketing services, from UI/UX design and custom applications to social media, SEO, and email marketing.',
+          noindex: false,
+        },
+      },
       { path: 'packages', Component: PackagesPage, handle: placeholderMetadata('Packages') },
       { path: 'portfolio', Component: PortfolioPage, handle: placeholderMetadata('Portfolio') },
       { path: 'faqs', Component: FAQsPage, handle: placeholderMetadata('FAQs') },
-      { path: 'contact', Component: ContactPage, handle: placeholderMetadata('Contact') },
+      {
+        path: 'contact',
+        Component: ContactPage,
+        handle: {
+          title: 'Contact Us | Seastem',
+          description: 'Talk with Seastem about your business goals, website, marketing, or automation. Send us a message, email us, or give us a call.',
+          noindex: false,
+        },
+      },
       {
         path: '*',
         Component: NotFoundPage,

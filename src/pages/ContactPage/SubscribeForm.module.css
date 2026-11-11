@@ -1,0 +1,70 @@
+.form {
+  min-width: 0;
+  margin: 0;
+}
+
+.label {
+  display: block;
+  margin-bottom: .5rem;
+  color: #f2f9fc;
+  font-size: .9375rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .625rem;
+}
+
+.email, .button {
+  min-width: 0;
+  min-height: 3.375rem;
+  padding: .8rem 1rem;
+  border: 1px solid transparent;
+  border-radius: .6rem;
+  color: #0e3e61;
+  font-size: 1rem;
+  line-height: 1.4;
+  scroll-margin-block-start: calc(var(--header-height) + 1rem);
+}
+
+.email {
+  flex: 3 1 12rem;
+  width: 100%;
+  border-color: #bbd6e3;
+  background: #f6fbfd;
+}
+
+.email::placeholder { color: #506c7d; }
+.email:focus { background: #fff; }
+
+.button {
+  display: inline-flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: .75rem;
+  background: #bcebf5;
+  font-weight: 720;
+  cursor: pointer;
+}
+
+.button span { font-size: 1.2em; line-height: 1; }
+.button:hover { background: #dbf5fc; }
+.button:disabled { opacity: .75; cursor: wait; }
+.email:focus-visible, .button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.feedback {
+  margin: 0;
+  color: #e2f4fb;
+  font-size: .9375rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.feedback:not(:empty) { margin-top: .65rem; }

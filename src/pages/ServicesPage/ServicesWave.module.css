@@ -1,0 +1,25 @@
+.wave {
+  height: clamp(8rem, 24vw, 23.75rem);
+  margin-top: clamp(1rem, 2.25vw, 2rem);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.wave svg {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .layer {
+    animation: flow var(--period) linear infinite;
+    animation-play-state: var(--wave-play-state, paused);
+  }
+}
+
+/* SVG user units match a complete ribbon, including the off-screen reset. */
+@keyframes flow {
+  from { transform: translateX(0); }
+  to { transform: translateX(-2880px); }
+}

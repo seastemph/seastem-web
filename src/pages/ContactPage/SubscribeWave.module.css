@@ -1,0 +1,44 @@
+.art {
+  display: block;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.outer {
+  --crest-fill: #134865;
+  color: #7fc2d5;
+}
+
+.middle {
+  --crest-fill: #103e5c;
+  color: #94d3e1;
+}
+
+.inner {
+  --crest-fill: #104460;
+  color: #9adbe6;
+}
+
+/* Scale around the waterline so the curl lifts while the base stays anchored. */
+.outer, .middle, .inner {
+  transform-origin: 75% 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .outer { animation: outer-swell 11s -2s ease-in-out infinite; }
+  .middle { animation: shore-swell 8.5s -5s ease-in-out infinite; }
+  .inner { animation: shore-swell 7s -1s ease-in-out infinite reverse; }
+  .outer, .middle, .inner { animation-play-state: var(--wave-play-state, running); }
+}
+
+@keyframes outer-swell {
+  0%, 100% { transform: translateX(3px) scaleY(.93) skewX(-1deg); }
+  45% { transform: translateX(-6px) scaleY(1.035) skewX(1.5deg); }
+  75% { transform: translateX(-2px) scaleY(.98) skewX(.5deg); }
+}
+
+@keyframes shore-swell {
+  0%, 100% { transform: translateX(-4px) scaleY(.93); }
+  55% { transform: translateX(5px) scaleY(1.06) skewX(-2deg); }
+}

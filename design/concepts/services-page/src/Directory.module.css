@@ -1,0 +1,191 @@
+.directory {
+  --navy: #0e3e61;
+  --muted: #375970;
+  --rule: #bed4e0;
+  --gutter: clamp(1rem, 5.2vw, 5.5rem);
+  color: var(--navy);
+  overflow-wrap: anywhere;
+}
+
+.inner {
+  width: min(calc(100% - 2 * var(--gutter)), 77.5rem);
+  margin-inline: auto;
+}
+
+.overview { background: #e7f4fb; }
+.heading {
+  display: grid;
+  grid-template-columns: 1.15fr .85fr;
+  align-items: end;
+  gap: 3rem;
+  padding-block: clamp(1.8rem, 4.2vw, 4.2rem) clamp(1.8rem, 2.7vw, 2.75rem);
+}
+.heading h1 {
+  margin: 0;
+  font-size: clamp(3.5rem, 7vw, 6.8rem);
+  line-height: .98;
+  font-weight: 800;
+  letter-spacing: -.06em;
+}
+.heading p {
+  max-width: 38ch;
+  margin: 0 0 .18em;
+  font-size: clamp(1.05rem, 1.55vw, 1.38rem);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1rem, 1.65vw, 1.5rem);
+}
+.cardEntry { min-width: 0; }
+.card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 1.05rem;
+  border: 1px solid #bfd7e4;
+  background: #fff;
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 160ms ease;
+}
+.card:hover, .card:focus-visible { border-color: #5189a9; }
+.card:focus-visible { outline-offset: 3px; }
+.artwork {
+  position: relative;
+  aspect-ratio: 1.85;
+  overflow: hidden;
+  background: #dbeef5;
+}
+.artwork img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cardText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: start;
+  padding: clamp(1rem, 1.7vw, 1.7rem);
+}
+.cardText h2 {
+  margin: 0;
+  font-size: clamp(1.33rem, 1.95vw, 1.78rem);
+  letter-spacing: -.037em;
+  line-height: 1.15;
+  font-weight: 750;
+  text-wrap: balance;
+}
+.cardText p {
+  margin: .65rem 0 1.35rem;
+  max-width: 36ch;
+  color: var(--muted);
+  font-size: clamp(.97rem, 1.16vw, 1.08rem);
+  line-height: 1.5;
+}
+.cardLink {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  margin-top: auto;
+  font-size: .9rem;
+  font-weight: 690;
+  line-height: 1.4;
+}
+.cardLink span {
+  display: inline-grid;
+  place-items: center;
+  width: 1.55rem;
+  height: 1.55rem;
+  border: 1px solid #bed6e1;
+  border-radius: 50%;
+  font-size: .98rem;
+}
+.card:is(:hover, :focus-visible) .cardLink { text-decoration: underline; text-underline-offset: .22em; }
+.tide { margin-top: clamp(1.8rem, 3.8vw, 3.75rem); }
+
+.index {
+  padding-block: clamp(2.6rem, 4.4vw, 4.5rem) clamp(2.8rem, 4.2vw, 4.2rem);
+  background: #f5fafc;
+}
+.indexHeading {
+  margin: 0 0 clamp(1.4rem, 2.3vw, 2.25rem);
+  font-size: clamp(2.15rem, 4vw, 3.6rem);
+  letter-spacing: -.05em;
+  font-weight: 770;
+  line-height: 1.08;
+}
+.detail {
+  scroll-margin-top: calc(var(--header-height) + 1.25rem);
+  border-top: 1px solid var(--rule);
+}
+.detail:last-child { border-bottom: 1px solid var(--rule); }
+.detail:focus-visible { outline-offset: .35rem; }
+.detailRow {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  align-items: start;
+  gap: clamp(1.25rem, 4vw, 4rem);
+  padding-block: clamp(1.35rem, 2.1vw, 2rem);
+}
+.detailRow h3 {
+  margin: 0;
+  font-size: clamp(1.45rem, 2.22vw, 2rem);
+  font-weight: 680;
+  letter-spacing: -.04em;
+  line-height: 1.2;
+}
+.serviceList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .6rem 1.2rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.serviceList li {
+  display: flex;
+  align-items: baseline;
+  gap: .75rem;
+  font-size: clamp(1rem, 1.3vw, 1.16rem);
+  line-height: 1.45;
+}
+.serviceList li::before {
+  content: '';
+  flex: 0 0 .7rem;
+  height: 1.5px;
+  transform: translateY(-.28em);
+  background: #508aa4;
+}
+
+@media (max-width: 60rem) {
+  .heading { gap: 1.8rem; }
+  .cards { gap: .8rem; }
+  .cardText { padding: 1.1rem; }
+}
+@media (max-width: 48rem) {
+  .heading { display: block; }
+  .heading p { margin-top: 1rem; }
+  .cards { grid-template-columns: 1fr; gap: 1rem; }
+  .card { display: grid; grid-template-columns: minmax(0, .75fr) minmax(0, 1fr); }
+  .artwork { height: 100%; aspect-ratio: auto; }
+  .artwork img { position: absolute; inset: 0; }
+  .cardText h2 { font-size: clamp(1.35rem, 4vw, 1.75rem); }
+  .cardText { padding: clamp(1rem, 3vw, 1.6rem); }
+  .cardText p { margin-bottom: 1rem; }
+  .detailRow { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 1.2rem; }
+}
+@media (max-width: 33rem) {
+  .card { display: flex; }
+  .artwork { height: auto; aspect-ratio: 1.9; }
+  .cardText p { max-width: none; }
+  .detailRow { grid-template-columns: 1fr; gap: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card { transition: none; }
+}

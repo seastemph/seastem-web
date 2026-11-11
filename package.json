@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "contact:check": "node scripts/check-contact-connection.mjs",
     "build": "vite build",
     "lint": "oxlint",
     "preview": "vite preview"
