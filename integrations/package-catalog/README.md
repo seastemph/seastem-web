@@ -20,6 +20,8 @@ Use a new cluster named **seastem-cms**. Leave the existing **ashgard-cms** clus
 
 The tracked `.env.example` has empty placeholders. The private local `.env` has been prepared for setup. Never add a `VITE_` prefix to a database URI or password: Vite exposes prefixed values in the browser build.
 
+If a local connection fails with `querySrv ECONNREFUSED` or an SRV DNS timeout, use Atlas's **Legacy URI String** option to obtain the equivalent standard `mongodb://` URI. Preserve every server hostname, port, replica-set option, and `tls=true` (or `ssl=true`). Simply removing `+srv` does not produce an equivalent connection. This avoids the SRV lookup without changing computer-wide DNS settings. [Atlas connection troubleshooting](https://www.mongodb.com/docs/atlas/troubleshoot-connection/)
+
 ## Create the account and publish packages
 
 With Node 24, run:
