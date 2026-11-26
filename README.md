@@ -13,17 +13,21 @@ Open the local address printed by Vite. For a production build, run `npm run bui
 
 ## Deploy to Netlify
 
-The root `netlify.toml` configures Node.js 24, the `npm run build` command, and the `dist` publish directory. No extra Netlify dependency is required for this static React/Vite site.
+The root `netlify.toml` configures Node.js 24, the `npm run build` command, and the `dist` publish directory. Deploy both the Vite build and Netlify Functions for the package catalog, editor, and contact integration.
 
 For a Git-connected deployment, commit `netlify.toml`, `public/_redirects`, and the existing `package-lock.json` alongside the source. If this project is inside a larger repository, set Netlify's base directory to the folder containing this `package.json`.
 
-For a manual deployment, run `npm run build`, then upload the generated `dist` folder. Vite copies `public/_redirects` into `dist/_redirects`, so both deployment methods support direct visits and refreshes on React Router paths such as `/about` and `/contact`. Existing static files are served normally.
+Vite copies `public/_redirects` into `dist/_redirects` for direct visits to React Router paths. A static-only upload of `dist` serves the frontend only. Use a Git-connected Netlify build or the Netlify CLI with function bundling for the complete site.
 
 After deploying, open `/about` directly and refresh it to verify the route fallback. These settings follow [Netlify's Vite guidance](https://docs.netlify.com/build/frameworks/framework-setup-guides/vite/) and [SPA rewrite guidance](https://docs.netlify.com/manage/routing/redirects/rewrites-proxies/).
 
 For the contact page, enable [form detection](https://docs.netlify.com/manage/forms/setup/#enable-form-detection) before deploying. Inquiries appear under `contact` and newsletter signup requests under `newsletter` in Netlify. Keep each static form in `index.html` in sync with its visible React form. With `npm run dev`, the localhost contact form can send to the sheet using the private URL in your project’s `.env`. Newsletter requests are collected separately in production.
 
 To send verified contact inquiries to the **EMAIL INQUIRIES** Google Sheet, follow the [spreadsheet connection and verification steps](integrations/contact-inquiries/README.md). This integration needs a deployment that includes Netlify Functions.
+
+## Package estimator and staff login
+
+Open `/services#packages` to use the estimator. Open `/admin` to sign in with your Seastem email and password, manage package drafts, preview them, and publish. Follow the [MongoDB, staff login, and first-publication setup](integrations/package-catalog/README.md). With no database configured, `npm run dev` offers a read-only preview using the supplied Landing Page prices.
 
 ## Organization
 
@@ -44,7 +48,7 @@ The hero responds to viewport width and height, with space reserved below its co
 
 Our Approach uses single icons in stationary navy boxes. Icons and their text fade together over 500ms, staggered by 150ms within each visible row. Its heading keeps a short downward fade. The grid uses four columns from 1024px, two from 600px, and one below 600px; each row starts independently and does not replay on scrolling back or resizing.
 
-The Package section retains its navy panel, one-time content reveal, and separate decorative SVG waves on the right. Its staggered 12–18-second cycles combine horizontal travel, vertical swell, and gentle rotation; phones use smaller movement over 14–20 seconds and place the artwork below the copy. “Explore Packages” opens the /packages placeholder; the secondary link opens /contact.
+The homepage Package section retains its navy panel, one-time content reveal, and decorative SVG waves. “Explore Packages” opens the estimator on the Services page. The secondary link opens Contact.
 
 Testimonials and FAQs always use normal document flow, without parallax, pinned stages, extra scroll distance, or automatic scroll corrections. Their headings, testimonial lanes, and FAQ questions fade in independently over 500ms once per homepage mount. Keyboard focus reveals the relevant section immediately.
 
@@ -60,9 +64,9 @@ Values and Digital Solutions share one animated SVG divider: pale bands on the V
 
 The About page ends with a navy “Work with Seastem” banner linking to /contact. Three cyan lines ripple in its lower-right corner and stay still with reduced motion. On narrow screens the contact button sits below the copy.
 
-The Services page has two illustrated rows beneath a layered wave: Website Services and Marketing Services. Each links to its respective package type on the placeholder Packages page. The discovery call button opens /contact, and the footer’s service links open their matching rows.
+The Services hero leads into “Types of Services.” The package estimator follows its Website Services and Marketing Services rows. Older `/packages` links open the estimator. The marketing variant opens the Marketing Services row, where visitors can contact the team.
 
-Home, About Us, Services, and Contact use `index, follow`. Packages, Portfolio, FAQs, and the not-found route use `noindex, follow`. Social labels remain unlinked until official destinations are supplied.
+Home, About Us, Services, and Contact use `index, follow`. The package editor, Portfolio, FAQs, and the not-found route use `noindex, follow`. Social labels remain unlinked until official destinations are supplied.
 
 ## Before production launch
 

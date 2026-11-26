@@ -46,7 +46,7 @@ export default function PackageSection() {
             Explore packages built to strengthen your online presence and support growth.
           </p>
           <div className={styles.actions}>
-            <Link className={styles.primaryLink} to="/packages">
+            <Link className={styles.primaryLink} to="/services#packages">
               Explore Packages
               <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
                 <path d="M4 12h15m-6-6 6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />

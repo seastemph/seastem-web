@@ -1,4 +1,5 @@
 .section {
+  container: service-types / inline-size;
   --gutter: clamp(1.125rem, 5vw, 5rem);
   width: min(71.25rem, calc(100% - 2 * var(--gutter)));
   margin-inline: auto;
@@ -44,6 +45,8 @@
   grid-area: intro;
   align-self: end;
 }
+
+.intro, .details { min-inline-size: 0; overflow-wrap: anywhere; }
 
 .intro h3 {
   margin: 0;
@@ -141,7 +144,7 @@
   to { opacity: 1; transform: none; }
 }
 
-@media (max-width: 49rem) {
+@container service-types (max-width: 36rem) {
   .row, .row:nth-of-type(even) {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: 'intro' 'art' 'details';
@@ -151,4 +154,6 @@
   }
 
   .details { margin-top: 0; }
+
+  .art { width: min(100%, 30rem); justify-self: center; }
 }

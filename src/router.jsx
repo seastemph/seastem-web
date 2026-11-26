@@ -1,9 +1,8 @@
-import { createBrowserRouter } from 'react-router'
+import { createBrowserRouter, replace } from 'react-router'
 import MainLayout from './layouts/MainLayout.jsx'
 import HomePage from './pages/HomePage/index.jsx'
 import AboutPage from './pages/AboutPage/index.jsx'
 import ServicesPage from './pages/ServicesPage/index.jsx'
-import PackagesPage from './pages/PackagesPage/index.jsx'
 import PortfolioPage from './pages/PortfolioPage/index.jsx'
 import FAQsPage from './pages/FAQsPage/index.jsx'
 import ContactPage from './pages/ContactPage/index.jsx'
@@ -47,7 +46,22 @@ const router = createBrowserRouter([
           noindex: false,
         },
       },
-      { path: 'packages', Component: PackagesPage, handle: placeholderMetadata('Packages') },
+      {
+        path: 'packages',
+        loader: ({ request }) => {
+          const marketing = new URL(request.url).searchParams.get('type') === 'marketing'
+          return replace(marketing ? '/services#marketing-services' : '/services#packages')
+        },
+      },
+      {
+        path: 'admin',
+        lazy: { Component: () => import('./pages/AdminPage/index.jsx').then(module => module.default) },
+        handle: {
+          title: 'Package editor | Seastem',
+          description: 'Manage Seastem website packages.',
+          noindex: true,
+        },
+      },
       { path: 'portfolio', Component: PortfolioPage, handle: placeholderMetadata('Portfolio') },
       { path: 'faqs', Component: FAQsPage, handle: placeholderMetadata('FAQs') },
       {

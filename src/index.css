@@ -41,11 +41,19 @@ button { color: inherit; }
 }
 .skip-link:focus { transform: translateY(0); }
 
-@media (max-width: 1199px) {
+@media (width < 75em) {
   :root {
     --header-height: 88px;
     --header-compact-top: 10px;
     --header-compact-height: 68px;
+  }
+}
+
+@media (max-height: 30em) {
+  :root {
+    --header-height: 64px;
+    --header-compact-top: 4px;
+    --header-compact-height: 56px;
   }
 }
 

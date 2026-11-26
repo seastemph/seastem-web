@@ -111,8 +111,9 @@
   .benefits { max-width: 34rem; }
 }
 @media (max-width: 559px) {
+  .content .heading { font-size: clamp(1.65rem, 1.2rem + 4.5vw, 2.25rem); }
   .content .steps { grid-template-columns: minmax(0, 1fr); }
   .card { min-height: 8rem; padding-inline: 1.25rem; }
-  .panel { padding: 1.5rem; }
+  .panel { padding: 1.5rem min(1.5rem, 6vw); }
   .panel .benefits { padding-inline-start: 0; }
 }

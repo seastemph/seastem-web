@@ -17,7 +17,7 @@ export default function ServicesHero() {
           Build your online presence with website and marketing services designed around your business.
         </p>
         <div className={styles.action} data-services-reveal="">
-          <a href="#types-of-services" className={styles.explore}>Explore Services and Packages</a>
+          <a href="#packages" className={styles.explore}>Explore Services and Packages</a>
         </div>
       </div>
       <ServicesWave />

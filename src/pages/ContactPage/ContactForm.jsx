@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router'
 import styles from './ContactForm.module.css'
 
 const feedback = {
@@ -22,10 +23,18 @@ const localErrors = import.meta.env.DEV ? {
 } : {}
 
 export default function ContactForm() {
+  const location = useLocation()
+  const navigate = useNavigate()
+  const quoteMessage = typeof location.state?.quoteMessage === 'string' ? location.state.quoteMessage : ''
+  const messageRef = useRef(null)
   const [status, setStatus] = useState('idle')
   const inFlight = useRef(false)
   const inquiryId = useRef(null)
   const sending = status === 'sending'
+
+  useEffect(() => {
+    messageRef.current.value = quoteMessage
+  }, [quoteMessage])
 
   async function handleSubmit(event) {
     event.preventDefault()
@@ -76,6 +85,11 @@ export default function ContactForm() {
         return
       }
       form.reset()
+      if (quoteMessage && form.isConnected) {
+        navigate(location.pathname + location.search + location.hash, {
+          replace: true, state: null, preventScrollReset: true,
+        })
+      }
       inquiryId.current = null
       setStatus('sent')
     } catch {
@@ -131,9 +145,10 @@ export default function ContactForm() {
         <label className={styles.field} htmlFor="contact-message">
           How can we help?
           <textarea
+            ref={messageRef}
             id="contact-message"
             name="message"
-            rows={4}
+            rows={quoteMessage ? 8 : 4}
             required
             onInput={event => event.currentTarget.setCustomValidity('')}
           />

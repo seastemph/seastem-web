@@ -28,7 +28,7 @@
   align-items: center;
   gap: clamp(1.25rem, 2.35cqw, 2.75rem);
   min-height: clamp(13.75rem, 20.2cqw, 22.6rem);
-  padding: clamp(2rem, 3.8cqw, 4.5rem) clamp(1.25rem, 4.15cqw, 4.65rem);
+  padding: clamp(2rem, 3.8cqw, 4.5rem) clamp(min(1.25rem, 5cqw), 4.15cqw, 4.65rem);
   overflow-wrap: anywhere;
 }
 

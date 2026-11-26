@@ -162,7 +162,7 @@
   }
 
   .heading {
-    font-size: 1.8125rem;
+    font-size: clamp(1.5rem, 1.25rem + 2.8vw, 1.8125rem);
   }
 
   .callToAction {

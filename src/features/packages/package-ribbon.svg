@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 224 440" fill="none">
+  <defs>
+    <linearGradient id="deep" x1="40" y1="0" x2="65" y2="210" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#073453"/><stop offset=".35" stop-color="#80b5cd"/><stop offset=".63" stop-color="#bbdeed"/><stop offset="1" stop-color="#0e4366"/>
+    </linearGradient>
+    <linearGradient id="fold" x1="0" y1="15" x2="25" y2="141" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#faf9f4"/><stop offset=".24" stop-color="#e2edf0"/><stop offset=".5" stop-color="#a9d7ec"/><stop offset=".82" stop-color="#c8e3ef"/><stop offset="1" stop-color="#faf9f5"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="130" y1="79" x2="214" y2="107" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#b9dcea" stop-opacity="0"/><stop offset="1" stop-color="#fcfaf5"/>
+    </linearGradient>
+    <g id="band">
+      <path d="M-32 7C22 51 71 56 125 52c40-3 67-2 82 24 15 26 5 54-13 70-15-28-42-29-80-23-56 9-102 7-146-16Z" fill="url(#fold)"/>
+      <path d="M80 56c22-1 37-4 51-5 69-8 94 23 80 67-4 13-9 20-17 28 8-48-21-71-46-80-21-8-42-7-68-10Z" fill="url(#edge)"/>
+    </g>
+  </defs>
+  <style>
+    @media(prefers-reduced-motion:no-preference){
+      .upper{animation:rise 21s ease-in-out infinite alternate}
+      .lower{animation:rise 24s ease-in-out -9s infinite alternate-reverse}
+      @keyframes rise{from{transform:translate(-2px,-2px)}to{transform:translate(3px,3px)}}
+    }
+  </style>
+  <path d="M-24 1C38 12 80-5 116 13c26 13 40 43 40 70-30 21-81 25-97 73-9 28-3 52-30 66-21 12-38 5-53 3Z" fill="url(#deep)"/>
+  <g class="lower">
+    <use href="#band" transform="translate(-57 357) scale(.58 .56) rotate(-27 50 70)"/>
+    <use href="#band" transform="translate(-48 309) scale(.65 .68) rotate(-18 50 70)"/>
+    <use href="#band" transform="translate(-47 253) scale(.75 .86) rotate(1 50 70)"/>
+    <use href="#band" transform="translate(-45 200) scale(.87 .86)"/>
+  </g>
+  <g class="upper">
+    <use href="#band" transform="translate(-35 136) scale(.95 .99)"/>
+    <use href="#band" transform="translate(-9 73)"/>
+    <use href="#band" transform="translate(0 25)"/>
+  </g>
+</svg>

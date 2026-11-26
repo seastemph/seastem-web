@@ -10,7 +10,7 @@
 .panel {
   position: fixed;
   inset: 0 0 auto;
-  height: 137px;
+  height: var(--header-height);
   padding-inline: 40px;
   border: 1px solid transparent;
   background: var(--color-background, #e7f4fb);
@@ -40,7 +40,7 @@
 .brand {
   display: inline-flex;
   align-items: center;
-  flex-shrink: 0;
+  min-width: 0;
   min-height: 44px;
 }
 
@@ -67,7 +67,7 @@
   align-items: center;
   min-height: 44px;
   color: var(--navbar-color);
-  font-size: 24px;
+  font-size: 1.5rem;
   line-height: 1.25;
   font-weight: 400;
   white-space: nowrap;
@@ -86,13 +86,8 @@
   display: none;
 }
 
-@media (max-width: 1199px) {
-  .header {
-    height: var(--header-height, 88px);
-  }
-
+@media (width < 75em) {
   .panel {
-    height: 88px;
     padding-inline: 24px;
   }
 
@@ -111,6 +106,7 @@
   .menuButton {
     display: grid;
     place-items: center;
+    flex: none;
     width: 44px;
     height: 44px;
     padding: 9px;
@@ -134,7 +130,7 @@
     display: none;
     position: absolute;
     inset: calc(100% + 10px) 16px auto;
-    max-height: calc(100svh - 120px);
+    max-height: calc(100dvh - var(--header-height) - 1.5rem - env(safe-area-inset-bottom, 0px));
     overflow-y: auto;
     padding: 16px 24px 24px;
     border: 1px solid rgb(255 255 255 / 85%);
@@ -161,7 +157,7 @@
   .navLink {
     width: 100%;
     min-height: 48px;
-    font-size: 20px;
+    font-size: 1.25rem;
   }
 
   .navLink[aria-current='page'] {
@@ -177,6 +173,27 @@
     margin-top: 16px;
     padding-top: 20px;
     border-top: 1px solid rgb(16 63 93 / 16%);
+  }
+}
+
+@media (30em <= width < 75em) and (max-height: 30em) {
+  .navigation {
+    padding: .5rem 1rem .75rem;
+  }
+
+  .navList {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .125rem 1rem;
+  }
+
+  .navLink {
+    min-height: 44px;
+  }
+
+  .mobileSocials {
+    margin-top: .5rem;
+    padding-top: .5rem;
   }
 }
 

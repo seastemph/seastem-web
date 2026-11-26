@@ -11,7 +11,8 @@ const serviceTypes = [
     services: ['UI/UX Design', 'Website Applications', 'Custom Applications'],
     illustration: 'website',
     alt: 'A website layout with a mobile preview and a code symbol.',
-    to: '/packages?type=website',
+    to: '/services#packages',
+    action: 'Explore website packages',
   },
   {
     id: 'marketing-services',
@@ -20,7 +21,8 @@ const serviceTypes = [
     services: ['Social Media Management', 'Search Engine Optimization', 'Email Marketing', 'Brand & Design'],
     illustration: 'marketing',
     alt: 'A marketing dashboard with social, search, email, and advertising symbols.',
-    to: '/packages?type=marketing',
+    to: '/contact#contact-form',
+    action: 'Discuss marketing services',
   },
 ]
 
@@ -30,7 +32,7 @@ export default function ServiceTypesSection() {
   return (
     <section ref={sectionRef} className={styles.section} id="types-of-services" aria-labelledby="service-types-heading">
       <h2 className={styles.heading} data-services-reveal="" id="service-types-heading">Types of services</h2>
-      {serviceTypes.map(({ id, name, description, services, illustration, alt, to }) => (
+      {serviceTypes.map(({ id, name, description, services, illustration, alt, to, action }) => (
         <article key={id} id={id} aria-labelledby={id + '-heading'} className={styles.row}>
           <header className={styles.intro} data-services-reveal="">
             <h3 id={id + '-heading'}>{name}</h3>
@@ -42,9 +44,7 @@ export default function ServiceTypesSection() {
             <ul>
               {services.map(service => <li key={service}>{service}</li>)}
             </ul>
-            <Link className={styles.action} to={to} aria-label={`Explore Packages for ${name}`}>
-              Explore Packages
-            </Link>
+            <Link className={styles.action} to={to}>{action}</Link>
           </div>
         </article>
       ))}

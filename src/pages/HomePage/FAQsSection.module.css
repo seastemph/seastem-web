@@ -186,6 +186,10 @@
 }
 
 @media (max-width: 359px) {
+  .heading {
+    font-size: clamp(1.5rem, 1.2rem + 4vw, 2rem);
+  }
+
   .section {
     padding-inline: 16px;
   }

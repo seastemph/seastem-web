@@ -25,7 +25,7 @@ export default function Navbar() {
   }, [])
 
   useEffect(() => {
-    const desktopQuery = window.matchMedia('(min-width: 1200px)')
+    const desktopQuery = window.matchMedia('(min-width: 75em)')
     function handleViewportChange(event) {
       if (event.matches) setOpenRouteKey(null)
     }
@@ -63,7 +63,13 @@ export default function Navbar() {
   }, [menuOpen])
 
   return (
-    <header className={styles.header} ref={headerRef}>
+    <header
+      className={styles.header}
+      ref={headerRef}
+      onBlur={event => {
+        if (menuOpen && !event.currentTarget.contains(event.relatedTarget)) setOpenRouteKey(null)
+      }}
+    >
       <div className={`${styles.panel} ${isScrolled ? styles.scrolled : ''}`}>
         <div className={styles.inner}>
           <Link to="/" className={styles.brand} aria-label="Seastem home" onClick={() => setOpenRouteKey(null)}>

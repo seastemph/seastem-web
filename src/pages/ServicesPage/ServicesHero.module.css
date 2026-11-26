@@ -31,6 +31,10 @@
 
 .title span { display: block; text-wrap: balance; }
 
+@media (max-width: 22rem) {
+  .title { font-size: clamp(1.625rem, 9vw, 2rem); }
+}
+
 .intro {
   max-width: 52rem;
   margin: clamp(1.4rem, 2.5vw, 2.5rem) auto 0;
@@ -55,6 +59,14 @@
   font-weight: 450;
   line-height: 1.3;
   text-decoration: none;
+}
+
+@media (orientation: landscape) and (max-height: 32rem) {
+  .copy { padding-top: clamp(1rem, 5svh, 2rem); }
+  .eyebrow { margin-bottom: .65rem; }
+  .title { font-size: clamp(2rem, min(4.45vw, 9svh), 4rem); }
+  .intro { margin-top: 1rem; }
+  .action { margin-top: 1.25rem; }
 }
 
 @media (hover: hover) {

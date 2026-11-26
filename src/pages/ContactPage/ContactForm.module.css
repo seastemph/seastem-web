@@ -1,4 +1,5 @@
 .form {
+  scroll-margin-top: calc(var(--header-compact-top) + var(--header-compact-height) + 1.25rem);
   min-width: 0;
   margin: 0;
   padding: clamp(1.375rem, 2.6vw, 2.5rem);
@@ -120,3 +121,7 @@
   line-height: 1.5;
 }
 .feedback:not(:empty) { margin-top: 0.9rem; }
+
+@media (max-width: 25rem) {
+  .form { padding-inline: min(1.375rem, 5vw); }
+}
