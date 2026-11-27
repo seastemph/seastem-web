@@ -5,9 +5,10 @@ import { addonGroups } from './addonGroups.js'
 import { buildEstimate, formatPrice, quoteMessage } from './estimate.js'
 import styles from './PackageEstimator.module.css'
 
-const approaches = [
-  { id: 'builder', name: 'Website Builder', description: 'A site built on a website platform, with pricing by tier.' },
-  { id: 'custom', name: 'Custom-coded Website', description: 'A site coded for your requirements, priced after consultation.' },
+const websiteTypes = [
+  { id: 'landing-page', name: 'Landing Page' },
+  { id: 'business-website', name: 'Business Website' },
+  { id: 'booking-website', name: 'Booking Website' },
 ]
 
 function RadioCard({ name, value, selected, onSelect, children, className = '' }) {
@@ -16,6 +17,39 @@ function RadioCard({ name, value, selected, onSelect, children, className = '' }
       <input type="radio" name={name} value={value} checked={selected} onChange={onSelect} />
       <span className={styles.choiceBody}>{children}</span>
     </label>
+  )
+}
+
+function WebsiteChoices({ packages, website, onSelect, id }) {
+  return (
+    <fieldset className={styles.websites}>
+      <legend>Choose your website</legend>
+      <div className={styles.websiteGrid}>
+        {websiteTypes.map(type => {
+          const published = packages.find(item => item.id === type.id)
+          const prices = published?.tiers.map(tier => tier.prices.PHP).filter(Number.isFinite) ?? []
+          const body = (
+            <>
+              <span className={styles.websiteIcon} aria-hidden="true" />
+              <span className={styles.websiteCopy}>
+                <strong>{published?.name || type.name}</strong>
+                <small>{prices.length ? <>From <span>{formatPrice(Math.min(...prices), 'PHP')}</span></> : 'Coming soon'}</small>
+              </span>
+            </>
+          )
+          return published ? (
+            <RadioCard key={type.id} name={id + '-website'} value={type.id}
+              selected={website.id === type.id} onSelect={() => onSelect(type.id)} className={styles.websiteChoice}>
+              {body}
+            </RadioCard>
+          ) : (
+            <div key={type.id} className={styles.websiteChoice + ' ' + styles.unavailable} aria-disabled="true">
+              <span className={styles.choiceBody}>{body}</span>
+            </div>
+          )
+        })}
+      </div>
+    </fieldset>
   )
 }
 
@@ -29,21 +63,19 @@ function Extras({ addons, tier, requestedIds, onToggle }) {
         return (
           <details key={group.id} className={styles.group}>
             <summary>
-              <span><strong>{group.name}</strong><small>{group.description}</small></span>
+              <span><strong>{group.name}</strong><small>{group.description.replace(/\.$/, '')}</small></span>
               <span className={styles.indicator} aria-hidden="true" />
             </summary>
             <div className={styles.groupItems}>
               {items.map(addon => {
                 const included = tier.includedAddonIds.includes(addon.id)
-                return included ? (
-                  <div key={addon.id} className={styles.extraRow}>
-                    <strong>{addon.name}</strong>
-                    <span className={styles.included}>Included</span>
-                  </div>
-                ) : (
+                return (
                   <label key={addon.id} className={styles.extraRow}>
-                    <span><strong>{addon.name}</strong><small>{addon.recurring ? 'Recurring · quoted after consultation' : 'Quoted after consultation'}</small></span>
-                    <input type="checkbox" checked={requestedIds.includes(addon.id)} onChange={() => onToggle(addon.id)} />
+                    <span><strong>{addon.name}</strong><small>{included ? 'Included' : addon.recurring ? 'Recurring · quoted after consultation' : 'Quoted after consultation'}</small></span>
+                    <input className={styles.switch} type="checkbox" role="switch"
+                      checked={included || requestedIds.includes(addon.id)} disabled={included}
+                      aria-label={addon.name + (included ? ' (included)' : '')}
+                      onChange={() => onToggle(addon.id)} />
                   </label>
                 )
               })}
@@ -59,51 +91,59 @@ function RequestedItems({ label, items }) {
   return (
     <div>
       <dt>{label}</dt>
-      <dd>{items.length ? items.map(item => <span key={item.id}>{item.name} · quoted after consultation</span>) : 'None selected'}</dd>
+      <dd>{items.length ? items.map(item => <span key={item.id}>{item.name} · quoted after consultation</span>) : 'none selected'}</dd>
     </div>
   )
 }
 
-function EstimateSummary({ estimate, id, preview }) {
-  const action = estimate.custom ? 'Request a custom quote' : 'Request a quote'
+function EstimateSummary({ estimate, id, preview, currency, onCurrency }) {
   return (
     <aside id={id} tabIndex={-1} aria-labelledby={id + '-title'} className={styles.summary}>
       <p className={styles.kicker}>Your next wave</p>
       <h3 id={id + '-title'}>{estimate.website || 'Website package'}</h3>
-      <p className={styles.subtitle}>{estimate.custom ? 'Custom-coded Website' : (estimate.tier.name || 'Package tier') + ' · Website Builder'}</p>
+      <p className={styles.subtitle}>{estimate.custom ? 'Through Coding' : (estimate.tier.name || 'Package tier') + ' • Website Builder'}</p>
+      {!estimate.custom && (
+        <fieldset className={styles.currency}>
+          <legend className={styles.visuallyHidden}>Estimate currency</legend>
+          {['PHP', 'USD'].map(option => (
+            <RadioCard key={option} name={id + '-currency'} value={option}
+              selected={currency === option} onSelect={() => onCurrency(option)}>{option}</RadioCard>
+          ))}
+        </fieldset>
+      )}
       <div className={styles.cost}>
-        <span>{estimate.custom ? 'Custom build estimate' : 'One-time build from'}</span>
-        <strong>{estimate.custom ? 'Quoted after consultation' : estimate.price}</strong>
+        <span className={styles.costLabel}>{estimate.custom ? 'Custom build estimate' : 'Estimated build cost'}</span>
+        <strong className={estimate.custom ? styles.customPrice : undefined}>{estimate.custom ? 'Quoted after consultation' : estimate.price}</strong>
+        {!estimate.custom && <span className={styles.costNote}>Starting package price • One-time build</span>}
       </div>
       {estimate.custom ? (
-        <p className={styles.customNote}>Tell us about your page, the functionality you need, and your timeline so we can prepare a tailored estimate.</p>
+        <p className={styles.customNote}>Tell us about your website, the functionality you need, and your timeline so we can prepare a tailored estimate.</p>
       ) : (
         <>
           <dl className={styles.breakdown}>
-            <div><dt>Base package</dt><dd>{estimate.price}</dd></div>
-            <RequestedItems label="Optional additions" items={estimate.additions} />
-            <RequestedItems label="Recurring services" items={estimate.recurring} />
+            <div><dt>Base Package</dt><dd>{estimate.price}</dd></div>
+            <RequestedItems label="Optional Additions" items={estimate.additions} />
+            <RequestedItems label="Recurring Fees" items={estimate.recurring} />
           </dl>
           <div className={styles.inclusions}>
-            <h4>What’s included</h4>
+            <h4 className={styles.visuallyHidden}>What’s included</h4>
             <ul>{estimate.tier.inclusions.filter(Boolean).map((line, index) => <li key={index}>{line}</li>)}</ul>
           </div>
           <p className={styles.scope}>One design direction. Client supplies business facts and brand assets.</p>
         </>
       )}
+      <p className={styles.help}>Need help choosing? <Link to="/contact#contact-form">Click here to contact us.</Link></p>
       {preview ? (
-        <button className={styles.cta} type="button" disabled>{action}</button>
+        <button className={styles.cta} type="button" disabled>Submit Quote</button>
       ) : (
-        <Link className={styles.cta} to="/contact#contact-form" state={{ quoteMessage: quoteMessage(estimate) }}>
-          {action}<span aria-hidden="true">→</span>
-        </Link>
+        <Link className={styles.cta} to="/contact#contact-form" state={{ quoteMessage: quoteMessage(estimate) }}>Submit Quote</Link>
       )}
-      <p className={styles.disclaimer}>Final scope and pricing are confirmed after consultation. Hosting, domains, subscriptions, and maintenance are quoted separately.</p>
+      <p className={styles.disclaimer}>Final scope and pricing confirmation after consultation. Hosting, domains, subscriptions and maintenance are quoted separately.</p>
     </aside>
   )
 }
 
-function WebsiteEstimate({ website, preview }) {
+function WebsiteEstimate({ website, packages, onWebsite, preview }) {
   const id = useId()
   const summaryId = id + '-estimate'
   const [approach, setApproach] = useState('builder')
@@ -112,6 +152,14 @@ function WebsiteEstimate({ website, preview }) {
   const [requestedIds, setRequestedIds] = useState([])
   const tier = website.tiers.find(item => item.id === tierId) ?? website.tiers[0]
   const estimate = buildEstimate(website, approach, tier, currency, requestedIds)
+
+  function chooseWebsite(nextId) {
+    setApproach('builder')
+    setCurrency('PHP')
+    setTierId('starter')
+    setRequestedIds([])
+    onWebsite(nextId)
+  }
 
   function chooseTier(nextTier) {
     setTierId(nextTier.id)
@@ -125,54 +173,49 @@ function WebsiteEstimate({ website, preview }) {
   return (
     <div className={styles.columns}>
       <div className={styles.options}>
-        <div className={styles.websiteHeading}>
-          <h3 className={styles.websiteName}>{website.name || 'Website package'}</h3>
-          <a href={'#' + summaryId} className={styles.viewEstimate}>View estimate <span aria-hidden="true">↓</span></a>
+        <WebsiteChoices packages={packages} website={website} onSelect={chooseWebsite} id={id} />
+        <div className={styles.startingPoint}>
+          <h4>Find your starting point</h4>
+          <a href={'#' + summaryId} className={styles.viewEstimate}>View estimate</a>
         </div>
-        <fieldset>
-          <legend>Build approach</legend>
-          <div className={styles.approaches}>
-            {approaches.map(option => (
-              <RadioCard key={option.id} name={id + '-approach'} value={option.id}
-                selected={option.id === approach} onSelect={() => setApproach(option.id)}>
-                <strong>{option.name}</strong><small>{option.description}</small>
-              </RadioCard>
-            ))}
-          </div>
-        </fieldset>
-        {approach === 'builder' && (
+        <div className={styles.approach}>
+          <label htmlFor={id + '-approach'}>Build approach</label>
+          <span className={styles.selectWrap}>
+            <select id={id + '-approach'} value={approach} onChange={event => setApproach(event.target.value)}>
+              <option value="builder">Website Builder</option>
+              <option value="custom">Through Coding</option>
+            </select>
+          </span>
+        </div>
+        {approach === 'builder' ? (
           <>
-            <div className={styles.tierHeading}>
-              <h4 id={id + '-tiers'}>Choose your tier</h4>
-              <fieldset className={styles.currency}>
-                <legend className={styles.visuallyHidden}>Estimate currency</legend>
-                {['PHP', 'USD'].map(option => (
-                  <RadioCard key={option} name={id + '-currency'} value={option}
-                    selected={currency === option} onSelect={() => setCurrency(option)}>{option}</RadioCard>
-                ))}
-              </fieldset>
-            </div>
-            <fieldset aria-labelledby={id + '-tiers'}>
-              <div className={styles.tiers}>
+            <fieldset>
+              <legend className={styles.visuallyHidden}>Choose your tier</legend>
+              <div className={styles.tiers} data-currency={currency}>
                 {website.tiers.map(option => (
                   <RadioCard key={option.id} name={id + '-tier'} value={option.id} selected={tier.id === option.id}
                     className={styles.tier} onSelect={() => chooseTier(option)}>
                     <strong>{option.name || 'Package tier'}</strong>
-                    <small className={styles.from}>From</small>
+                    <small className={styles.from}>Price starts at:</small>
                     <span className={styles.tierPrice}>{formatPrice(option.prices[currency], currency)}</span>
-                    <span className={styles.highlights}>{option.highlights.filter(Boolean).map((line, index) => <span key={index}>{line}</span>)}</span>
+                    <small className={styles.international}>{currency === 'PHP' ? 'International: ' : 'Philippines: '}{formatPrice(option.prices[currency === 'PHP' ? 'USD' : 'PHP'], currency === 'PHP' ? 'USD' : 'PHP')}</small>
                     <span className={styles.selection}>{tier.id === option.id ? 'Selected' : 'Choose'}</span>
                   </RadioCard>
                 ))}
               </div>
             </fieldset>
-            <Extras addons={website.addons} tier={tier} requestedIds={requestedIds} onToggle={toggleAddon} />
+            <Extras key={website.id} addons={website.addons} tier={tier} requestedIds={requestedIds} onToggle={toggleAddon} />
           </>
+        ) : (
+          <div className={styles.codingNote}>
+            <h4>A website built around your requirements</h4>
+            <p>Choose a custom-coded website for the design and functionality your business needs. We’ll confirm the scope and prepare your quote after consultation.</p>
+          </div>
         )}
       </div>
-      <EstimateSummary id={summaryId} estimate={estimate} preview={preview} />
+      <EstimateSummary id={summaryId} estimate={estimate} preview={preview} currency={currency} onCurrency={setCurrency} />
       <p role="status" className={styles.visuallyHidden}>
-        {estimate.custom ? 'Custom-coded Website. Quoted after consultation.' :
+        {estimate.custom ? 'Through Coding. Quoted after consultation.' :
           estimate.tier.name + '. One-time build from ' + estimate.price + '. Extras requested: ' + (estimate.additions.length + estimate.recurring.length) + '.'}
       </p>
     </div>
@@ -182,21 +225,11 @@ function WebsiteEstimate({ website, preview }) {
 export default function PackageEstimator({ packages, preview }) {
   const [websiteId, setWebsiteId] = useState(packages[0].id)
   const website = packages.find(item => item.id === websiteId) ?? packages[0]
-  const id = useId()
   const ref = useServicesReveal()
   return (
     <div ref={ref} className={styles.estimator}>
       <div data-services-reveal="">
-        {packages.length > 1 && (
-          <fieldset className={styles.websites}>
-            <legend>Choose your website</legend>
-            <div>{packages.map(item => (
-              <RadioCard key={item.id} name={id + '-website'} value={item.id}
-                selected={website.id === item.id} onSelect={() => setWebsiteId(item.id)}>{item.name}</RadioCard>
-            ))}</div>
-          </fieldset>
-        )}
-        <WebsiteEstimate key={website.id} website={website} preview={preview} />
+        <WebsiteEstimate website={website} packages={packages} onWebsite={setWebsiteId} preview={preview} />
       </div>
     </div>
   )
