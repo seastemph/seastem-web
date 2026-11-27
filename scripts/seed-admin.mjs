@@ -5,7 +5,7 @@ import { seedAdmin } from '../server/admin-auth.mjs'
 let connection
 try {
   connection = connectCatalog(process.env)
-  const created = await seedAdmin(mongoAdminAuth(connection.db), process.env.ADMIN_INITIAL_PASSWORD)
+  const created = await seedAdmin(mongoAdminAuth(connection.db, () => connection.client.connect()), process.env.ADMIN_INITIAL_PASSWORD)
   console.log(created
     ? 'Created Seastem admin. Open /admin and choose a new password on your first sign-in.'
     : 'The admin already exists. Its password and sessions were preserved.')

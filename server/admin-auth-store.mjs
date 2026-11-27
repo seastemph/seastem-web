@@ -1,18 +1,20 @@
 const windowMs = 15 * 60 * 1000
 
 // Authentication shares the catalog database, but never its public collection.
-export function mongoAdminAuth(db) {
+export function mongoAdminAuth(db, ready = async () => {}) {
   const users = db.collection('admin_users')
   const sessions = db.collection('admin_sessions')
   const attempts = db.collection('admin_login_attempts')
   let initialization
   return {
     initialize() {
-      initialization ??= Promise.all([
+      // Complete the shared connection before parallel index operations. Otherwise
+      // sibling operations can mask a failed connection with a closed-topology error.
+      initialization ??= Promise.resolve().then(ready).then(() => Promise.all([
         sessions.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
         sessions.createIndex({ userId: 1 }),
         attempts.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
-      ]).catch(error => { initialization = undefined; throw error })
+      ])).catch(error => { initialization = undefined; throw error })
       return initialization
     },
     getUser: email => users.findOne({ _id: email }),

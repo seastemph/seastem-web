@@ -49,6 +49,20 @@ Allow Atlas connections from the deployed backend. Netlify's default function eg
 
 Deploy the frontend and Netlify Functions together. Seed the intended production database separately, log in at `/admin`, replace its temporary password, then review and publish Landing Page. Verify login, refresh, draft save, publication, and sign-out on the HTTPS deployment. Later content edits need only CMS publication.
 
+### Troubleshoot live storage errors
+
+If the editor says **Package storage is unavailable**, open **Cloud compute → Functions → packages** in Netlify and retry the failing action once. The function logs error names, numeric MongoDB codes, and allowlisted network codes; it never logs raw driver messages, connection strings, or passwords. Environment changes require a new deployment before the function uses them. [Function logs](https://docs.netlify.com/build/functions/logs/)
+
+| Logged detail | Check |
+| --- | --- |
+| `MongoServerSelectionError` / `ReplicaSetNoPrimary` | Atlas network access for the deployed backend, cluster availability, and the complete connection URI. A selection timeout alone does not prove an IP access-list problem. |
+| MongoDB code `18` | The database username, password, and `authSource` in `MONGODB_URI`. This is separate from the CMS password. |
+| MongoDB code `13` | The database user's permissions for `MONGODB_DB`, including creating the CMS indexes. |
+| `ENOTFOUND`, `ENODATA`, or `querySrv` | The cluster hostname and DNS resolution. |
+| `MongoTopologyClosedError` | Confirm the connection-recovery fix is deployed, then inspect the preceding connection error. |
+
+The API awaits one shared connection before performing database work. It reuses healthy pools, retires clients whose initial connection failed or whose topology closed, and reconnects on a later request. It does not replay a failed save, publication, or authentication operation. Signed-out session checks do not need a database connection. [MongoDB connection troubleshooting](https://www.mongodb.com/docs/atlas/troubleshoot-connection/)
+
 ## Authentication behavior
 
 - Only the seeded active admin account is accepted. There is no public registration endpoint.

@@ -2,6 +2,7 @@ import { createAdminAuth } from './admin-auth.mjs'
 import { mongoAdminAuth } from './admin-auth-store.mjs'
 import { CatalogError, readPackage, websiteTypes } from './packages-model.mjs'
 import { connectCatalog, mongoCatalog } from './packages-store.mjs'
+import { databaseFailureDetails } from './packages-diagnostics.mjs'
 
 const draftByteLimit = 128 * 1024
 
@@ -35,29 +36,58 @@ async function readMutation(request) {
 const routeNotFound = () => json({ code: 'not_found', error: 'Package route not found.' }, 404)
 const wrongMethod = allow => json({ code: 'method', error: 'Unsupported request method.' }, 405, { Allow: allow })
 
-export function createPackageApi({ env, store, auth, localPreview }) {
-  // The driver connects lazily. Keep its pool across requests and warm invocations.
+export function createPackageApi({ env, store, auth, localPreview, connect = connectCatalog }) {
+  // Reuse a healthy pool across warm invocations, but retire a failed generation.
   let connection
   function database() {
-    connection ??= connectCatalog(env)
+    if (!connection) {
+      const { client, db, collection } = connect(env)
+      let pending
+      let closing
+      const entry = {
+        failed: false,
+        ready() {
+          pending ??= Promise.resolve().then(() => client.connect()).catch(error => {
+            entry.failed = true
+            throw error
+          })
+          return pending
+        },
+        close() {
+          // A cleanup failure must not replace the original connection error.
+          closing ??= Promise.resolve().then(() => client.close()).catch(() => {})
+          return closing
+        },
+        store: mongoCatalog(collection),
+      }
+      entry.auth = createAdminAuth({ store: mongoAdminAuth(db, entry.ready), secureCookies: !localPreview })
+      connection = entry
+    }
     return connection
   }
-  function storage() {
-    store ??= mongoCatalog(database().collection)
-    return store
-  }
-  function authentication() {
-    auth ??= createAdminAuth({ store: mongoAdminAuth(database().db), secureCookies: !localPreview })
-    return auth
-  }
   return async function handlePackageRequest(request) {
+    // Retain this request's generation: a late failure must not discard a newer pool.
+    let active
+    async function storage() {
+      if (store) return store
+      active ??= database()
+      await active.ready()
+      return active.store
+    }
+    function authentication() {
+      if (auth) return auth
+      active ??= database()
+      // Cookie validation can reject a signed-out request without connecting to MongoDB.
+      return active.auth
+    }
     try {
       const path = new URL(request.url).pathname.replace(/\/$/, '')
       if (path.startsWith('/api/admin/auth/')) return await authentication().handle(request)
       if (path === '/api/packages') {
         if (request.method !== 'GET') return wrongMethod('GET')
         if (localPreview && !env.MONGODB_URI && !env.MONGODB_DB) return json({ packages: localPreview })
-        return json({ packages: await storage().listPublished() })
+        const catalog = await storage()
+        return json({ packages: await catalog.listPublished() })
       }
       const route = /^\/api\/admin\/packages(?:\/([a-z0-9-]+)(\/publish)?)?$/.exec(path)
       if (!route) return routeNotFound()
@@ -65,7 +95,8 @@ export function createPackageApi({ env, store, auth, localPreview }) {
       const [, id, publishPath] = route
       if (!id) {
         if (request.method !== 'GET') return wrongMethod('GET')
-        return json({ packages: await storage().listAdmin() })
+        const catalog = await storage()
+        return json({ packages: await catalog.listAdmin() })
       }
       if (!websiteTypes.includes(id)) return routeNotFound()
       const publish = Boolean(publishPath)
@@ -73,11 +104,17 @@ export function createPackageApi({ env, store, auth, localPreview }) {
       if (request.method !== method) return wrongMethod(method)
       const { revision, draft } = await readMutation(request)
       const values = readPackage(draft, id, publish)
-      return json({ package: await storage().write(id, revision, values, publish) })
+      const catalog = await storage()
+      return json({ package: await catalog.write(id, revision, values, publish) })
     } catch (error) {
       if (error instanceof CatalogError) return json({ code: error.code, error: error.message }, error.status)
-      // Driver errors may contain connection details. Only log the error class.
-      console.error('Package catalog request failed', error?.name)
+      if (active && (active.failed || ['MongoTopologyClosedError', 'MongoNotConnectedError'].includes(error?.name))) {
+        if (connection === active) connection = undefined
+        await active.close()
+      }
+      // Do not replay operations: a write may have succeeded before its response failed.
+      // Log only allowlisted metadata; driver messages can contain credentials or hosts.
+      console.error('Package catalog request failed', JSON.stringify(databaseFailureDetails(error)))
       return json({ code: 'unavailable', error: 'Package storage is unavailable. Please try again.' }, 503)
     }
   }
