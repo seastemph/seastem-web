@@ -5,7 +5,7 @@
   isolation: isolate;
   color: var(--navy);
   background: var(--color-background);
-  padding: clamp(2.75rem, 6.5vw, 6rem) clamp(1rem, 4.5vw, 5rem) clamp(7.5rem, 14.5vw, 14rem);
+  padding-top: clamp(2.75rem, 6.5vw, 6rem);
 }
 
 .layout {
@@ -15,6 +15,7 @@
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   grid-template-areas: 'intro form' 'details form';
   gap: 1.6rem clamp(2rem, 6.5vw, 5.875rem);
+  width: calc(100% - 2 * clamp(1rem, 4.5vw, 5rem));
   max-width: 69.375rem;
   margin-inline: auto;
   overflow-wrap: anywhere;
@@ -98,20 +99,9 @@
 }
 .details .eyebrow { margin: clamp(1.85rem, 3.2vw, 3rem) 0 .7rem; }
 
-.wave {
-  position: absolute;
-  inset: auto 0 0;
-  width: 100%;
-  height: clamp(10rem, 32vw, 31rem);
-  pointer-events: none;
-  user-select: none;
-}
-.wave > svg { width: 100%; height: 100%; }
-
 @media (max-width: 52rem) {
   .section {
-    --wave-height: clamp(6rem, 23vw, 12rem);
-    padding-block: clamp(1.75rem, 5vw, 3rem) calc(var(--wave-height) + 1.25rem);
+    padding-top: clamp(1.75rem, 5vw, 3rem);
   }
   .layout {
     max-width: 37rem;
@@ -122,7 +112,6 @@
   .intro h1 { margin-top: .65rem; }
   .formPanel, .details { --delay: 0ms; }
   .details address { padding: 0; }
-  .wave { height: var(--wave-height); }
 }
 
 @media (prefers-reduced-motion: no-preference) {

@@ -1,4 +1,4 @@
-import ServicesWave from './ServicesWave.jsx'
+import RibbonWave from '../../components/RibbonWave.jsx'
 import useServicesReveal from './useServicesReveal.js'
 import styles from './ServicesHero.module.css'
 
@@ -20,7 +20,7 @@ export default function ServicesHero() {
           <a href="#packages" className={styles.explore}>Explore Services and Packages</a>
         </div>
       </div>
-      <ServicesWave />
+      <RibbonWave />
     </section>
   )
 }

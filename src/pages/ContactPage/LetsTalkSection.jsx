@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
 import SocialProfiles from '../../components/SocialProfiles.jsx'
+import RibbonWave from '../../components/RibbonWave.jsx'
 import ContactForm from './ContactForm.jsx'
-import waveMarkup from './ContactWave.svg?raw'
 import styles from './LetsTalkSection.module.css'
 
 const contacts = [
@@ -81,8 +81,7 @@ export default function LetsTalkSection() {
         <div className={styles.formPanel} data-contact-panel=""><ContactForm /></div>
         <div className={styles.details} data-contact-panel=""><ContactDetails /></div>
       </div>
-      {/* Inline the bundled artwork so its motion query follows this document's preference. */}
-      <div className={styles.wave} aria-hidden="true" dangerouslySetInnerHTML={{ __html: waveMarkup }} />
+      <RibbonWave />
     </section>
   )
 }

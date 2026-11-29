@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef } from 'react'
-import styles from './ServicesWave.module.css'
+import styles from './RibbonWave.module.css'
 
 // Each ribbon joins at the same height and tangent, so its repeat has no seam.
 function ribbon(top, bottom) {
@@ -16,7 +16,7 @@ const layers = [
   { name: 'shore', duration: 35, path: ribbon([248, 290, 125, 245, 365, 206], [290, 365, 230, 345, 460, 215]) },
 ]
 
-export default function ServicesWave() {
+export default function RibbonWave() {
   const id = useId()
   const waveRef = useRef(null)
 
