@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import PackageEstimator from '../../features/packages/PackageEstimator.jsx'
+import MarketingSelector from '../../features/marketing/MarketingSelector.jsx'
 import ribbon from '../../features/packages/package-ribbon.svg'
 import useServicesReveal from './useServicesReveal.js'
 import styles from './PackageSection.module.css'
@@ -10,15 +11,19 @@ const services = [
   { id: 'marketing', name: 'Marketing Services' },
 ]
 
-function PublishedPackages() {
+function PublishedPackages({ category = 'website' }) {
   const [attempt, setAttempt] = useState(0)
   const [result, setResult] = useState({ status: 'loading' })
+  const marketing = category === 'marketing'
+  const endpoint = marketing ? '/api/marketing-packages' : '/api/packages'
 
   useEffect(() => {
     const controller = new AbortController()
     async function load() {
       try {
-        const response = await fetch('/api/packages', { signal: controller.signal })
+        const response = await fetch(endpoint, {
+          signal: AbortSignal.any([controller.signal, AbortSignal.timeout(20000)]), cache: 'no-store',
+        })
         if (!response.ok) throw new Error('Catalog unavailable')
         const body = await response.json()
         if (!Array.isArray(body.packages)) throw new Error('Invalid catalog')
@@ -29,13 +34,16 @@ function PublishedPackages() {
     }
     load()
     return () => controller.abort()
-  }, [attempt])
+  }, [attempt, endpoint])
 
-  if (result.status === 'loaded' && result.packages.length) return <PackageEstimator packages={result.packages} />
-  if (result.status === 'loading') return <p className={styles.notice} role="status">Loading website packages…</p>
+  if (result.status === 'loaded' && result.packages.length) {
+    return marketing ? <MarketingSelector packages={result.packages} /> : <PackageEstimator packages={result.packages} />
+  }
+  if (result.status === 'loading') return <p className={styles.notice} role="status">Loading {category} packages…</p>
   return (
     <div className={styles.notice}>
-      <p role="status">{result.status === 'error' ? 'We couldn’t load the package estimates.' : 'Website packages are being prepared.'}</p>
+      <p role="status">{result.status === 'error' ? 'We couldn’t load the package estimates.' :
+        marketing ? 'Marketing packages are being prepared.' : 'Website packages are being prepared.'}</p>
       {result.status === 'error' && <button type="button" onClick={() => {
         setResult({ status: 'loading' })
         setAttempt(number => number + 1)
@@ -45,11 +53,18 @@ function PublishedPackages() {
   )
 }
 
-export default function PackageSection({ packages }) {
+export default function PackageSection({ packages, marketingPackages, initialService = 'website', initialMarketingGroupId, initialMarketingPlanId }) {
   const headingId = useId()
   const ref = useServicesReveal()
   const tabs = useRef([])
-  const [service, setService] = useState('website')
+  const [service, setService] = useState(initialService)
+  const [marketingVisited, setMarketingVisited] = useState(initialService === 'marketing')
+  const preview = packages !== undefined || marketingPackages !== undefined
+
+  function chooseService(next) {
+    setService(next)
+    if (next === 'marketing') setMarketingVisited(true)
+  }
 
   function moveTab(event, index) {
     const next = event.key === 'Home' ? 0 : event.key === 'End' ? services.length - 1 :
@@ -57,12 +72,12 @@ export default function PackageSection({ packages }) {
         event.key === 'ArrowLeft' ? (index + services.length - 1) % services.length : null
     if (next === null) return
     event.preventDefault()
-    setService(services[next].id)
+    chooseService(services[next].id)
     tabs.current[next]?.focus()
   }
 
   return (
-    <section id={packages ? undefined : 'packages'} className={styles.section} aria-labelledby={headingId}>
+    <section id={preview ? undefined : 'packages'} className={styles.section} aria-labelledby={headingId}>
       <div className={styles.masthead} ref={ref}>
         <img src={ribbon} alt="" className={styles.leftWave} width="224" height="440" />
         <img src={ribbon} alt="" className={styles.rightWave} width="224" height="440" />
@@ -76,7 +91,7 @@ export default function PackageSection({ packages }) {
                 type="button" role="tab" id={headingId + '-' + item.id + '-tab'}
                 aria-controls={headingId + '-' + item.id + '-panel'}
                 aria-selected={service === item.id} tabIndex={service === item.id ? 0 : -1}
-                onClick={() => setService(item.id)} onKeyDown={event => moveTab(event, index)}>
+                onClick={() => chooseService(item.id)} onKeyDown={event => moveTab(event, index)}>
                 {item.name}
               </button>
             ))}
@@ -86,25 +101,15 @@ export default function PackageSection({ packages }) {
       <div className={styles.content}>
         <div role="tabpanel" id={headingId + '-website-panel'} aria-labelledby={headingId + '-website-tab'}
           hidden={service !== 'website'} tabIndex={0}>
-          {packages ? (packages.length > 0 && <PackageEstimator packages={packages} preview />) : <PublishedPackages />}
+          {preview ? (packages?.length > 0 ? <PackageEstimator packages={packages} preview /> :
+            <p className={styles.notice}>No website package in this preview.</p>) : <PublishedPackages />}
         </div>
         <div role="tabpanel" id={headingId + '-marketing-panel'} aria-labelledby={headingId + '-marketing-tab'}
           hidden={service !== 'marketing'} tabIndex={0}>
-          <div className={styles.marketing}>
-            <p className={styles.marketingKicker}>Your next wave</p>
-            <h3>Marketing Services</h3>
-            <p>Tell us your goals and we’ll recommend the right mix of marketing services for your business.</p>
-            <ul>
-              <li>Social Media Management</li>
-              <li>Search Engine Optimization</li>
-              <li>Email Marketing</li>
-              <li>Brand &amp; Design</li>
-            </ul>
-            <p>Scope and pricing are prepared after consultation.</p>
-            {packages ? <button className={styles.marketingAction} type="button" disabled>Discuss your project</button> :
-              <Link className={styles.marketingAction} to="/contact#contact-form"
-                state={{ quoteMessage: 'I’d like to discuss marketing services for my business.' }}>Discuss your project</Link>}
-          </div>
+          {preview ? (marketingPackages?.length > 0 ? <MarketingSelector packages={marketingPackages} preview
+            initialGroupId={initialMarketingGroupId} initialPlanId={initialMarketingPlanId} /> :
+            <p className={styles.notice}>No marketing package in this preview.</p>) :
+            marketingVisited && <PublishedPackages category="marketing" />}
         </div>
       </div>
     </section>

@@ -6,7 +6,7 @@ export function localPackageMiddleware(env) {
   const api = createPackageApi({ env, localPreview: packageSeeds.filter(item => item.id === 'landing-page') })
   return async (incoming, outgoing, next) => {
     const url = new URL(incoming.url, `http://${incoming.headers.host || 'localhost'}`)
-    if (!/^\/api\/(?:packages|admin\/(?:packages|auth))(?:\/|$)/.test(url.pathname)) return next()
+    if (!/^\/api\/(?:packages|marketing-packages|admin\/(?:packages|marketing-packages|auth))(?:\/|$)/.test(url.pathname)) return next()
     try {
       const hasBody = incoming.method !== 'GET' && incoming.method !== 'HEAD'
       const request = new Request(url, {

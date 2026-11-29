@@ -69,7 +69,6 @@ export default function PackageFields({ draft, onChange, disabled }) {
               </label>
             ))}
           </div>
-          <LineList label="Comparison highlights" rows={3} values={tier.highlights} onChange={highlights => changeTier({ highlights })} />
           <LineList label="Full inclusions" rows={5} values={tier.inclusions} onChange={inclusions => changeTier({ inclusions })} />
         </div>
       </section>

@@ -101,36 +101,6 @@
   font-weight: 650;
 }
 .notice button { border: 0; border-radius: .45rem; padding: .65rem 1.05rem; color: #fff; background: #0e3e61; cursor: pointer; }
-.marketing {
-  max-width: 50rem;
-  margin-inline: auto;
-  padding: clamp(1.5rem, 4cqi, 3.5rem);
-  border-radius: .625rem;
-  background: #0e3e61;
-  color: #f7f7f7;
-}
-.marketingKicker { margin: 0 0 .5rem; font-size: 1.125rem; text-transform: uppercase; }
-.marketing h3 { margin: 0 0 1rem; font-size: clamp(1.8rem, 3cqi, 2.75rem); line-height: 1.1; }
-.marketing p:not(.marketingKicker), .marketing ul { font-size: 1.125rem; line-height: 1.5; }
-.marketing ul { margin-block: 1.5rem; padding-left: 1.4rem; }
-.marketing li + li { margin-top: .4rem; }
-.marketingAction {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 3rem;
-  margin-top: .5rem;
-  padding: .75rem 1.5rem;
-  border: 0;
-  border-radius: .5rem;
-  background: #d6e8f2;
-  color: #0e3e61;
-  font-weight: 600;
-  text-decoration: none;
-}
-.marketingAction:disabled { opacity: .7; }
-.marketingAction:hover { background: #eff9ff; }
-
 @container packages (width < 48rem) {
   .masthead header { width: min(calc(100% - 2rem), 40rem); padding-bottom: 3rem; }
   .eyebrow { max-width: 30rem; margin-inline: auto; line-height: 1.5; }

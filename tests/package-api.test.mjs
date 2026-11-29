@@ -60,11 +60,23 @@ test('drafts can omit rates and inclusions, publication validates them and rejec
     draft => { draft.tiers[0].prices.USD = 0.001 },
     draft => { draft.tiers[0].includedAddonIds.push('unlisted') },
     draft => { draft.tiers[0].inclusions = [] },
+    draft => { draft.tiers[0].inclusions = ['   '] },
     draft => { draft.addons.push(draft.addons[0]) },
   ]) {
     const draft = structuredClone(landing)
     change(draft)
     assert.throws(() => readPackage(draft, draft.id, true), { code: 'invalid_package' })
+  }
+})
+
+test('full inclusions can be saved and published without highlights, and legacy highlights are ignored', () => {
+  const legacy = structuredClone(landing)
+  legacy.tiers.forEach(tier => { tier.highlights = ['Old comparison summary'] })
+  for (const publishing of [false, true]) {
+    const current = readPackage(landing, landing.id, publishing)
+    assert.ok(current.tiers.every(tier => !Object.hasOwn(tier, 'highlights')))
+    assert.deepEqual(current, landing)
+    assert.deepEqual(readPackage(legacy, legacy.id, publishing), landing)
   }
 })
 

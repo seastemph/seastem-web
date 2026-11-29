@@ -63,7 +63,6 @@ export function readPackage(value, id, publishing) {
         PHP: currencyAmount(tier.prices?.PHP, `${id} PHP price`, publishing),
         USD: currencyAmount(tier.prices?.USD, `${id} USD price`, publishing),
       },
-      highlights: textList(tier.highlights, `${id} comparison highlights`, publishing),
       inclusions: textList(tier.inclusions, `${id} inclusions`, publishing),
       includedAddonIds: [...included],
     }

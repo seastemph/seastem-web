@@ -79,6 +79,9 @@
 .meta, .help { margin: 0; color: var(--muted); font-size: .88rem; line-height: 1.5; font-weight: 450; }
 .meta { margin-bottom: .35rem; }
 .actions, .tiers, .checkGroup { display: flex; flex-wrap: wrap; gap: .5rem; }
+.catalogControls { display: grid; gap: .75rem; margin-bottom: 1.5rem; }
+.catalogControls .tiers { margin: 0; }
+.catalogControls button { flex: 0 1 auto; }
 .primary, .secondary, .tiers button {
   min-height: 2.75rem;
   padding: .55rem .95rem;

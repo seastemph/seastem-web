@@ -4,26 +4,21 @@ import PackageSection from '../ServicesPage/PackageSection.jsx'
 import PasswordSignIn from './PasswordSignIn.jsx'
 import ChangePassword from './ChangePassword.jsx'
 import PackageFields from './PackageFields.jsx'
+import MarketingFields from './MarketingFields.jsx'
+import { marketingGroups, billingModes } from '../../features/marketing/definitions.js'
+import { prepareWebsiteDraft, prepareMarketingDraft, publicationStatus } from './adminCatalog.js'
 import styles from './AdminPage.module.css'
 
-const adminEndpoint = '/api/admin/packages'
+const adminEndpoints = { website: '/api/admin/packages', marketing: '/api/admin/marketing-packages' }
 const packageNames = {
   'landing-page': 'Landing Page', 'business-website': 'Business Website', 'booking-website': 'Booking Website',
 }
 
-function prepareDraft(draft) {
-  const lines = values => values.map(value => value.trim()).filter(Boolean)
-  return {
-    ...draft,
-    name: draft.name.trim(),
-    tiers: draft.tiers.map(tier => ({
-      ...tier, name: tier.name.trim(), highlights: lines(tier.highlights), inclusions: lines(tier.inclusions),
-    })),
-    addons: draft.addons.map(addon => ({ ...addon, name: addon.name.trim() })),
-  }
-}
+const emptyCatalogs = () => ({ website: { records: [], status: 'idle', error: '' }, marketing: { records: [], status: 'idle', error: '' } })
+const loadingCatalogs = previous => Object.fromEntries(Object.entries(previous).map(([key, value]) => [key, { ...value, status: 'loading', error: '' }]))
+const initialSelections = { website: 'landing-page', monthly: 'monthly-social-media', 'one-time': 'one-time-social-media' }
 
-async function requestCatalog({ url = adminEndpoint, method = 'GET', body, signal } = {}) {
+async function requestCatalog({ url, method = 'GET', body, signal } = {}) {
   const headers = {}
   if (body) headers['Content-Type'] = 'application/json'
   const response = await fetch(url, {
@@ -47,9 +42,14 @@ function readUser(result) {
   return result.user
 }
 
-function publicationStatus(record) {
-  if (!record.published) return 'Unpublished'
-  return JSON.stringify(record.draft) === JSON.stringify(record.published) ? 'Published' : 'Unpublished changes'
+function keepValidSelections(previous, category, records) {
+  const slots = category === 'website' ? ['website'] : ['monthly', 'one-time']
+  const next = { ...previous }
+  for (const slot of slots) {
+    const choices = category === 'website' ? records : records.filter(item => item.draft.billing === slot)
+    if (choices.length && !choices.some(item => item.id === previous[slot])) next[slot] = choices[0].id
+  }
+  return next
 }
 
 export default function AdminPage() {
@@ -58,8 +58,11 @@ export default function AdminPage() {
   const [sessionFailed, setSessionFailed] = useState(false)
   const [sessionAttempt, setSessionAttempt] = useState(0)
   const [showPassword, setShowPassword] = useState(false)
-  const [records, setRecords] = useState([])
-  const [selected, setSelected] = useState('landing-page')
+  const [category, setCategory] = useState('website')
+  const [billing, setBilling] = useState('monthly')
+  const [catalogs, setCatalogs] = useState(emptyCatalogs)
+  const [selections, setSelections] = useState(initialSelections)
+  const [planSelections, setPlanSelections] = useState({})
   const [edits, setEdits] = useState({})
   const [conflicts, setConflicts] = useState({})
   const [preview, setPreview] = useState(false)
@@ -67,12 +70,20 @@ export default function AdminPage() {
   const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
   const inFlight = useRef(false)
+  const catalog = catalogs[category]
+  const records = catalog.records
+  const marketing = category === 'marketing'
+  const selected = selections[marketing ? billing : 'website']
+  const editKey = category + ':' + selected
   const record = records.find(item => item.id === selected)
-  const edit = edits[selected]
+  const edit = edits[editKey]
   const draft = edit?.draft || record?.draft
-  const stale = Boolean(conflicts[selected] || (edit && record && edit.revision !== record.revision))
+  const planId = planSelections[editKey] ?? draft?.plans?.[0]?.id
+  const stale = Boolean(conflicts[editKey] || (edit && record && edit.revision !== record.revision))
   const hasEdits = Object.keys(edits).length > 0
   const navigation = useBlocker(hasEdits)
+  const prepareDraft = marketing ? prepareMarketingDraft : prepareWebsiteDraft
+  const availableRecords = marketing ? records.filter(item => item.draft.billing === billing) : records
 
   useEffect(() => {
     let active = true
@@ -80,7 +91,7 @@ export default function AdminPage() {
     requestCatalog({ url: '/api/admin/auth/session', signal: controller.signal }).then(result => {
       if (active) {
         const restored = readUser(result)
-        setPending(restored.mustChangePassword ? '' : 'load')
+        setCatalogs(loadingCatalogs)
         setUser(restored)
       }
     }).catch(failure => {
@@ -98,21 +109,20 @@ export default function AdminPage() {
     if (!user || user.mustChangePassword) return
     let active = true
     const controller = new AbortController()
-    inFlight.current = true
-    requestCatalog({ signal: controller.signal }).then(result => {
-      if (!Array.isArray(result.packages)) throw new Error('The package catalog could not be loaded.')
-      if (!active) return
-      setRecords(result.packages)
-      setSelected(previous => result.packages.some(item => item.id === previous) ? previous : result.packages[0]?.id || 'landing-page')
-    }).catch(failure => {
-      if (!active) return
-      if (failure.code === 'password_change_required') setUser(previous => ({ ...previous, mustChangePassword: true }))
-      else if (failure.status === 401 || failure.status === 403) setUser(null)
-      setError(failure.message || 'The packages could not be loaded. Please try again.')
-    }).finally(() => {
-      if (active) { inFlight.current = false; setPending('') }
-    })
-    return () => { active = false; controller.abort(); inFlight.current = false }
+    for (const [key, url] of Object.entries(adminEndpoints)) {
+      requestCatalog({ url, signal: controller.signal }).then(result => {
+        if (!Array.isArray(result.packages)) throw new Error('The package catalog could not be loaded.')
+        if (!active) return
+        setCatalogs(previous => ({ ...previous, [key]: { records: result.packages, status: 'loaded', error: '' } }))
+        setSelections(previous => keepValidSelections(previous, key, result.packages))
+      }).catch(failure => {
+        if (!active) return
+        if (failure.code === 'password_change_required') setUser(previous => previous && ({ ...previous, mustChangePassword: true }))
+        else if (failure.status === 401 || failure.status === 403) setUser(null)
+        setCatalogs(previous => ({ ...previous, [key]: { ...previous[key], status: 'error', error: failure.message || 'The packages could not be loaded. Please try again.' } }))
+      })
+    }
+    return () => { active = false; controller.abort() }
   }, [user])
 
   useEffect(() => {
@@ -134,19 +144,19 @@ export default function AdminPage() {
   function trackDraft(next) {
     clearMessages()
     if (JSON.stringify(next) === JSON.stringify(record.draft) && !stale) {
-      discardEdit(selected)
+      discardEdit(editKey)
       return
     }
     setEdits(previous => ({
       ...previous,
-      [selected]: { revision: previous[selected]?.revision ?? record.revision, draft: next },
+      [editKey]: { revision: previous[editKey]?.revision ?? record.revision, draft: next },
     }))
   }
   function handleFailure(failure) {
-    if (failure.code === 'password_change_required') setUser(previous => ({ ...previous, mustChangePassword: true }))
+    if (failure.code === 'password_change_required') setUser(previous => previous && ({ ...previous, mustChangePassword: true }))
     else if (failure.status === 401 || failure.status === 403) setUser(null)
     if (failure.status === 409) {
-      setConflicts(previous => ({ ...previous, [selected]: true }))
+      setConflicts(previous => ({ ...previous, [editKey]: true }))
     } else {
       setError(failure.message || 'The request failed. Please try again.')
     }
@@ -158,13 +168,14 @@ export default function AdminPage() {
     setPending(reload ? 'reload' : 'load')
     clearMessages()
     try {
-      const result = await requestCatalog()
+      const result = await requestCatalog({ url: adminEndpoints[category] })
       if (!Array.isArray(result.packages)) throw new Error('The package catalog could not be loaded.')
-      setRecords(result.packages)
-      if (!result.packages.some(item => item.id === selected)) setSelected(result.packages[0]?.id || 'landing-page')
-      if (reload) { discardEdit(selected); setNotice('Latest draft loaded.') }
+      setCatalogs(previous => ({ ...previous, [category]: { records: result.packages, status: 'loaded', error: '' } }))
+      setSelections(previous => keepValidSelections(previous, category, result.packages))
+      if (reload) { discardEdit(editKey); setNotice('Latest draft loaded.') }
     } catch (failure) {
-      handleFailure(failure)
+      if (failure.status === 401 || failure.status === 403 || failure.status === 409) handleFailure(failure)
+      setCatalogs(previous => ({ ...previous, [category]: { ...previous[category], status: 'error', error: failure.message } }))
     } finally {
       inFlight.current = false
       setPending('')
@@ -180,7 +191,7 @@ export default function AdminPage() {
       const result = await requestCatalog({ url: '/api/admin/auth/login', method: 'POST', body: values })
       const signedIn = readUser(result)
       setShowPassword(false)
-      setPending(signedIn.mustChangePassword ? '' : 'load')
+      setCatalogs(loadingCatalogs)
       setUser(signedIn)
     } catch (failure) {
       setError(failure.message || 'Sign-in failed. Please try again.')
@@ -197,8 +208,8 @@ export default function AdminPage() {
     clearMessages()
     try {
       const result = await requestCatalog({ url: '/api/admin/auth/password', method: 'POST', body: values })
+      setCatalogs(loadingCatalogs)
       setUser(readUser(result))
-      setPending('load')
       setShowPassword(false)
       setNotice('Password updated.')
     } catch (failure) {
@@ -216,14 +227,16 @@ export default function AdminPage() {
     clearMessages()
     try {
       const result = await requestCatalog({
-        url: `${adminEndpoint}/${record.id}${publish ? '/publish' : ''}`,
+        url: `${adminEndpoints[category]}/${record.id}${publish ? '/publish' : ''}`,
         method: publish ? 'POST' : 'PUT',
         body: { revision: edit?.revision ?? record.revision, draft: prepareDraft(draft) },
       })
       if (!result.package) throw new Error('The server did not confirm this change. Reload the draft to check its status.')
-      setRecords(previous => previous.map(item => item.id === record.id ? result.package : item))
-      discardEdit(record.id)
-      setNotice(publish ? 'Published. Visitors can now see this package.' : 'Draft saved.')
+      setCatalogs(previous => ({ ...previous, [category]: {
+        ...previous[category], records: previous[category].records.map(item => item.id === record.id ? result.package : item),
+      } }))
+      discardEdit(editKey)
+      setNotice(publish ? (marketing ? 'Published. Visitors now see the visible plans in this service group.' : 'Published. Visitors can now see this package.') : 'Draft saved.')
     } catch (failure) {
       handleFailure(failure)
     } finally {
@@ -241,12 +254,15 @@ export default function AdminPage() {
     try {
       await requestCatalog({ url: '/api/admin/auth/logout', method: 'POST', body: {} })
       setUser(null)
-      setRecords([])
+      setCatalogs(emptyCatalogs())
       setEdits({})
       setConflicts({})
       setPreview(false)
       setShowPassword(false)
-      setSelected('landing-page')
+      setSelections(initialSelections)
+      setPlanSelections({})
+      setCategory('website')
+      setBilling('monthly')
     } catch (failure) {
       setError(failure.message || 'Sign-out could not be confirmed. Please try again.')
     } finally {
@@ -293,31 +309,50 @@ export default function AdminPage() {
         ) : !user ? (
           <section className={styles.signIn}>
             <h2>Staff sign-in</h2>
-            <p>Sign in to your Seastem account to edit and publish website packages.</p>
+            <p>Sign in to your Seastem account to edit and publish website and marketing packages.</p>
             {hasEdits && <p>Your unsaved edits are still here. Sign in again to continue.</p>}
             <PasswordSignIn onSignIn={signIn} busy={Boolean(pending)} />
         </section>
         ) : user.mustChangePassword || showPassword ? (
           <ChangePassword email={user.email} required={user.mustChangePassword} onChangePassword={changePassword}
             onCancel={() => { setShowPassword(false); clearMessages() }} busy={Boolean(pending)} />
-        ) : pending === 'load' && !record ? (
+        ) : (<>
+          <div className={styles.catalogControls}>
+            <div className={styles.tiers} role="group" aria-label="Package catalog">
+              {[['website', 'Website Services'], ['marketing', 'Marketing Services']].map(([value, label]) => (
+                <button key={value} type="button" aria-pressed={category === value} disabled={Boolean(pending)}
+                  onClick={() => { setCategory(value); setPreview(false); clearMessages() }}>{label}</button>
+              ))}
+            </div>
+            {marketing && <div className={styles.tiers} role="group" aria-label="Marketing billing type">
+              {billingModes.map(mode => (
+                <button key={mode.id} type="button" aria-pressed={billing === mode.id} disabled={Boolean(pending)}
+                  onClick={() => { setBilling(mode.id); setPreview(false); clearMessages() }}>{mode.name}</button>
+              ))}
+            </div>}
+          </div>
+          {catalog.error && record && <div className={styles.warning} role="alert">
+            <p>{catalog.error}</p>
+            <button className={styles.secondary} type="button" disabled={Boolean(pending)} onClick={() => load()}>Retry loading this catalog</button>
+          </div>}
+          {catalog.status === 'loading' || catalog.status === 'idle' ? (
           <section className={styles.signIn}><p role="status">Loading packages…</p></section>
         ) : !record ? (
           <section className={styles.signIn}>
-            <h2>Packages are unavailable</h2>
-            <p>Try reloading the package catalog.</p>
+            <h2>{marketing ? 'Marketing packages are unavailable' : 'Website packages are unavailable'}</h2>
+            <p role="status">{catalog.error || 'No package drafts are available in this catalog yet.'}</p>
             <button className={styles.secondary} type="button" disabled={Boolean(pending)} onClick={() => load(true)}>Reload packages</button>
           </section>
         ) : (
             <div className={styles.workspace}>
               <aside className={styles.navPanel} aria-labelledby="admin-types">
-                <h2 id="admin-types">Website types</h2>
+                <h2 id="admin-types">{marketing ? 'Marketing services' : 'Website types'}</h2>
                 <div className={styles.typeList}>
-                  {records.map(item => (
+                  {availableRecords.map(item => (
                     <button key={item.id} type="button" aria-pressed={item.id === selected} disabled={Boolean(pending)}
-                      onClick={() => { setSelected(item.id); setPreview(false); clearMessages() }}>
-                      <span>{item.draft.name || packageNames[item.id]}</span>
-                      <small>{edits[item.id] ? 'Unsaved edits' : publicationStatus(item)}</small>
+                      onClick={() => { setSelections(previous => ({ ...previous, [marketing ? billing : 'website']: item.id })); setPreview(false); clearMessages() }}>
+                      <span>{item.draft.name || packageNames[item.id] || marketingGroups.find(group => group.id === item.id)?.name}</span>
+                      <small>{edits[category + ':' + item.id] ? 'Unsaved edits' : publicationStatus(item, marketing)}</small>
                     </button>
                   ))}
                 </div>
@@ -325,8 +360,9 @@ export default function AdminPage() {
               <section className={styles.panel} aria-labelledby="admin-package">
                 <header className={styles.panelHeader}>
                   <div>
-                    <p className={styles.meta}>{publicationStatus(record)}{edit ? ' · Unsaved edits' : ''}</p>
+                    <p className={styles.meta}>{publicationStatus(record, marketing)}{edit ? ' · Unsaved edits' : ''}</p>
                     <h2 id="admin-package">{draft.name || packageNames[record.id]}</h2>
+                    {marketing && <p className={styles.help}>{billing === 'monthly' ? 'Monthly packages' : 'One-time services'}</p>}
                   </div>
                   <div className={styles.actions}>
                     <button className={styles.secondary} type="button" onClick={() => setPreview(!preview)} disabled={Boolean(pending)}>
@@ -347,14 +383,22 @@ export default function AdminPage() {
                   </div>
                 )}
                 <p className={styles.feedback} role="status">{notice}</p>
-                {preview ? <p className={styles.previewNote}>Draft preview appears below. You can try every tier and add-on before publishing.</p> : (
+                {preview ? <p className={styles.previewNote}>{marketing ? 'Draft preview appears below, including hidden plans. Prices marked “Price not set” need to be entered before a monthly plan is published.' : 'Draft preview appears below. You can try every tier and add-on before publishing.'}</p> : marketing ? (
+                  <MarketingFields key={selected} draft={draft} onChange={trackDraft} disabled={Boolean(pending)}
+                    selectedPlanId={planId} onSelectPlan={id => setPlanSelections(previous => ({ ...previous, [editKey]: id }))} />
+                ) : (
                   <PackageFields key={selected} draft={draft} onChange={trackDraft} disabled={Boolean(pending)} />
                 )}
               </section>
             </div>
         )}
+        </>)}
       </div>
-      {user && !user.mustChangePassword && !showPassword && preview && draft && <PackageSection key={selected} packages={[prepareDraft(draft)]} />}
+      {user && !user.mustChangePassword && !showPassword && preview && draft && catalog.status === 'loaded' && (
+        marketing ? <PackageSection key={editKey + ':' + planId} packages={[]} marketingPackages={[prepareDraft(draft)]}
+          initialService="marketing" initialMarketingGroupId={selected} initialMarketingPlanId={planId} /> :
+          <PackageSection key={editKey} packages={[prepareDraft(draft)]} />
+      )}
     </div>
   )
 }

@@ -39,7 +39,27 @@ npm run dev
 3. Select **Landing Page**, check the draft prices, use **Preview**, then **Publish**. Saving a draft leaves the published catalog intact. Package seeding inserts only missing drafts; Business Website and Booking Website start with blank prices.
 4. Open `/services#packages` to confirm publication and Contact handoff. A quote request opens the editable Contact form; sending the form delivers the inquiry.
 
-The unconfigured Vite server supplies a read-only Landing Page example when both database variables are empty. A partially configured connection fails visibly. `npm run preview` serves static build files only; use Netlify Dev or a deploy preview to check packaged functions.
+The unconfigured Vite server supplies a read-only Landing Page example when both database variables are empty. Marketing editorial drafts are never returned as a public fallback. A partially configured connection fails visibly. `npm run preview` serves static build files only; use Netlify Dev or a deploy preview to check packaged functions.
+
+## Marketing packages
+
+Use the same Seastem database and staff account. Initialize the new catalog once against the intended database:
+
+```sh
+npm run marketing:seed
+```
+
+This inserts only missing records in `marketing_packages`; reruns preserve all edits and publications. It creates seven unpublished groups containing 22 offerings: monthly Social Media Management, SEO and Email Marketing, plus one-time offerings for those services and Branding & Design. It does not change `website_packages`, staff accounts, or contact settings.
+
+Every monthly PHP and USD price starts at **0**, meaning **price not set**. Zero is allowed in saved drafts, but a visible monthly plan needs positive prices in both currencies before it can be published. Prices are authored independently; no exchange-rate conversion is applied. One-time work always uses **Custom Quote**, with **To Be Agreed** as its initial delivery text.
+
+In `/admin`, choose **Marketing Services**, the billing mode, service, and plan. Review the proposed content, fill in prices, and edit **Full inclusions**, **Scope and limitations**, **Summary note**, and one-time **Delivery** text. The original references supplied full details for seven offerings; the other fifteen contain suggested editorial copy requiring review. The monthly summary derives its first two lines from **Full inclusions**, so there is no separate comparison-highlights field.
+
+Use visibility controls to leave incomplete plans hidden and order controls to arrange the cards. **Save draft** preserves the live version. **Preview** displays the current editing state without publishing. **Publish** applies to the selected service/billing group and includes only visible plans; hiding every plan and publishing withdraws that group. Hidden plans remain in the saved draft for future editing. Empty or whitespace-only required fields prevent publication. Unsaved-edit warnings and revision conflicts protect ongoing work.
+
+The public `/api/marketing-packages` route returns published groups only. Protected routes under `/api/admin/marketing-packages` use the existing staff session and same-origin checks. Website and marketing routes share the database pool but load independently; an uninitialized marketing collection does not block website packages. Deploy both the frontend and the updated Netlify function route configuration.
+
+**Request This Plan** opens the existing editable Contact form with the selected service, billing, plan, currency and price/custom-quote details. The customer still submits the Contact form to send the inquiry.
 
 ## Deploy to Netlify
 
@@ -70,7 +90,7 @@ The API awaits one shared connection before performing database work. It reuses 
 - The browser holds a random session ID in a host-only `HttpOnly`, `SameSite=Strict` cookie; HTTPS deployments also use `Secure` and the `__Host-` prefix. MongoDB stores only its SHA-256 digest. Nothing is saved to local storage. Sessions last eight hours; temporary-password sessions last 15 minutes and cannot read or edit packages. [OWASP sessions](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html)
 - Password changes invalidate all earlier sessions and issue a new session. Sign-out revokes the active session server-side. Explicit expiry checks apply before MongoDB's TTL cleanup runs.
 - Same-origin checks protect sign-in, sign-out, password changes, and package writes. Shared MongoDB counters allow five attempts per account and 25 per client address per 15-minute window. Password changes have a separate five-attempt limit.
-- Collections are `admin_users`, `admin_sessions`, `admin_login_attempts`, and `website_packages`. Public package responses contain only published content.
+- Collections are `admin_users`, `admin_sessions`, `admin_login_attempts`, `website_packages`, and `marketing_packages`. Public package responses contain only published content.
 
 ## Recover a lost password
 

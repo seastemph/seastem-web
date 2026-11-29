@@ -29,6 +29,8 @@ To send verified contact inquiries to the **EMAIL INQUIRIES** Google Sheet, foll
 
 Open `/services#packages` to use the estimator. Open `/admin` to sign in with your Seastem email and password, manage package drafts, preview them, and publish. Follow the [MongoDB, staff login, and first-publication setup](integrations/package-catalog/README.md). With no database configured, `npm run dev` offers a read-only preview using the supplied Landing Page prices.
 
+The Marketing Services tab supports monthly plans and one-time custom-quote services. Run `npm run marketing:seed` once for the intended database to add 22 editable offerings in seven unpublished groups. Monthly prices start at 0 until an admin enters positive PHP and USD prices. Review the suggested content in `/admin`, preview it, then publish each service/billing group. Seeding never replaces existing edits or publishes drafts.
+
 ## Organization
 
 - `src/main.jsx` mounts the application; `src/App.jsx` provides the router.

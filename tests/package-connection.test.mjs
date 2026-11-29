@@ -155,7 +155,7 @@ test('a cleanup failure cannot replace the original connection error', async t =
 test('signed-out session and protected catalog requests need no database connection', async () => {
   const fixture = connectionFixture({ connect: () => { throw new Error('Database must not be needed') } })
   const api = createPackageApi({ env, connect: factoryFor(fixture).connect })
-  for (const path of ['/api/admin/auth/session', '/api/admin/packages']) {
+  for (const path of ['/api/admin/auth/session', '/api/admin/packages', '/api/admin/marketing-packages']) {
     const response = await api(request(path))
     assert.equal(response.status, 401)
     assert.equal((await response.json()).code, 'sign_in_required')

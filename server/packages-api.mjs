@@ -3,6 +3,8 @@ import { mongoAdminAuth } from './admin-auth-store.mjs'
 import { CatalogError, readPackage, websiteTypes } from './packages-model.mjs'
 import { connectCatalog, mongoCatalog } from './packages-store.mjs'
 import { databaseFailureDetails } from './packages-diagnostics.mjs'
+import { marketingGroupIds, readMarketingPackage } from './marketing-model.mjs'
+import { mongoMarketingCatalog } from './marketing-store.mjs'
 
 const draftByteLimit = 128 * 1024
 
@@ -36,7 +38,7 @@ async function readMutation(request) {
 const routeNotFound = () => json({ code: 'not_found', error: 'Package route not found.' }, 404)
 const wrongMethod = allow => json({ code: 'method', error: 'Unsupported request method.' }, 405, { Allow: allow })
 
-export function createPackageApi({ env, store, auth, localPreview, connect = connectCatalog }) {
+export function createPackageApi({ env, store, marketingStore, auth, localPreview, connect = connectCatalog }) {
   // Reuse a healthy pool across warm invocations, but retire a failed generation.
   let connection
   function database() {
@@ -59,6 +61,7 @@ export function createPackageApi({ env, store, auth, localPreview, connect = con
           return closing
         },
         store: mongoCatalog(collection),
+        marketingStore: mongoMarketingCatalog(db.collection('marketing_packages')),
       }
       entry.auth = createAdminAuth({ store: mongoAdminAuth(db, entry.ready), secureCookies: !localPreview })
       connection = entry
@@ -68,11 +71,12 @@ export function createPackageApi({ env, store, auth, localPreview, connect = con
   return async function handlePackageRequest(request) {
     // Retain this request's generation: a late failure must not discard a newer pool.
     let active
-    async function storage() {
-      if (store) return store
+    async function storage(marketing = false) {
+      const injected = marketing ? marketingStore : store
+      if (injected) return injected
       active ??= database()
       await active.ready()
-      return active.store
+      return marketing ? active.marketingStore : active.store
     }
     function authentication() {
       if (auth) return auth
@@ -83,28 +87,31 @@ export function createPackageApi({ env, store, auth, localPreview, connect = con
     try {
       const path = new URL(request.url).pathname.replace(/\/$/, '')
       if (path.startsWith('/api/admin/auth/')) return await authentication().handle(request)
-      if (path === '/api/packages') {
+      if (path === '/api/packages' || path === '/api/marketing-packages') {
         if (request.method !== 'GET') return wrongMethod('GET')
-        if (localPreview && !env.MONGODB_URI && !env.MONGODB_DB) return json({ packages: localPreview })
-        const catalog = await storage()
+        const marketing = path === '/api/marketing-packages'
+        // Marketing seed copy is editorial draft content, never a public fallback.
+        if (localPreview && !env.MONGODB_URI && !env.MONGODB_DB) return json({ packages: marketing ? [] : localPreview })
+        const catalog = await storage(marketing)
         return json({ packages: await catalog.listPublished() })
       }
-      const route = /^\/api\/admin\/packages(?:\/([a-z0-9-]+)(\/publish)?)?$/.exec(path)
+      const route = /^\/api\/admin\/(packages|marketing-packages)(?:\/([a-z0-9-]+)(\/publish)?)?$/.exec(path)
       if (!route) return routeNotFound()
       await authentication().requireEditor(request)
-      const [, id, publishPath] = route
+      const [, catalogType, id, publishPath] = route
+      const marketing = catalogType === 'marketing-packages'
       if (!id) {
         if (request.method !== 'GET') return wrongMethod('GET')
-        const catalog = await storage()
+        const catalog = await storage(marketing)
         return json({ packages: await catalog.listAdmin() })
       }
-      if (!websiteTypes.includes(id)) return routeNotFound()
+      if (!(marketing ? marketingGroupIds : websiteTypes).includes(id)) return routeNotFound()
       const publish = Boolean(publishPath)
       const method = publish ? 'POST' : 'PUT'
       if (request.method !== method) return wrongMethod(method)
       const { revision, draft } = await readMutation(request)
-      const values = readPackage(draft, id, publish)
-      const catalog = await storage()
+      const values = (marketing ? readMarketingPackage : readPackage)(draft, id, publish)
+      const catalog = await storage(marketing)
       return json({ package: await catalog.write(id, revision, values, publish) })
     } catch (error) {
       if (error instanceof CatalogError) return json({ code: error.code, error: error.message }, error.status)
