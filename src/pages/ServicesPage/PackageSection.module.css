@@ -66,17 +66,6 @@
   box-shadow: 0 0 5px 2px #e6f4fc9c, inset 0 0 4px #8fb3c7;
 }
 .serviceTabs button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-.leftWave, .rightWave {
-  pointer-events: none;
-  user-select: none;
-  z-index: -1;
-  position: absolute;
-  top: clamp(3.75rem, 12.92cqi, 11.625rem);
-  width: min(19.17%, 17.25rem);
-  height: auto;
-}
-.leftWave { left: 0; }
-.rightWave { right: 0; transform: scaleX(-1); }
 .content {
   position: relative;
   width: min(71.25rem, calc(100% - 2 * clamp(1rem, 4cqi, 3.5rem)));
@@ -105,7 +94,6 @@
   .masthead header { width: min(calc(100% - 2rem), 40rem); padding-bottom: 3rem; }
   .eyebrow { max-width: 30rem; margin-inline: auto; line-height: 1.5; }
   .description { max-width: 32rem; line-height: 1.4; }
-  .leftWave, .rightWave { width: 11%; opacity: .85; }
   .serviceTabs { margin-top: 2rem; min-height: 3.75rem; padding: .4375rem; border-radius: .9rem; }
   .serviceTabs button { min-height: 2.875rem; padding: .5rem; }
 }

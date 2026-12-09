@@ -5,7 +5,6 @@
 
 .banner {
   --art-height: clamp(6.25rem, 8.7vw, 8rem);
-  --wave-play-state: paused;
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -62,8 +61,10 @@
 .wave {
   position: absolute;
   inset: auto -1px -1px auto;
-  width: min(40%, calc(var(--art-height) * 3));
+  width: min(40%, calc(var(--art-height) * 2.25));
   height: var(--art-height);
+  overflow: hidden;
+  mask-image: linear-gradient(to bottom, transparent, #000 30%);
   pointer-events: none;
 }
 
@@ -77,5 +78,5 @@
   .copy { padding-block: clamp(1.75rem, 4vw, 2.5rem) 0; }
   .copy h2 { max-inline-size: none; text-wrap: balance; }
   .signup { padding-block: 0 calc(var(--art-height) + .9rem); }
-  .wave { width: min(80%, calc(var(--art-height) * 3)); }
+  .wave { width: min(80%, calc(var(--art-height) * 2.25)); }
 }

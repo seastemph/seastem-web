@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
-import PackageWaves from './PackageWaves.jsx'
+import LayeredWaves from '../../components/LayeredWaves.jsx'
 import styles from './PackageSection.module.css'
 
 const observationUnavailable = () => typeof IntersectionObserver !== 'function'
@@ -58,7 +58,7 @@ export default function PackageSection() {
           </div>
         </div>
         <div className={styles.artwork}>
-          <PackageWaves isRunning={isVisible && isDocumentVisible} />
+          <LayeredWaves isRunning={isVisible && isDocumentVisible} />
         </div>
       </div>
     </section>

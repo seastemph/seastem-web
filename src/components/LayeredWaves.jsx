@@ -1,5 +1,5 @@
 import { useId } from 'react'
-import styles from './PackageWaves.module.css'
+import styles from './LayeredWaves.module.css'
 
 // The paths extend beyond the viewBox so each ribbon can move independently
 // without exposing a hard edge along the panel's cropped right and bottom sides.
@@ -51,7 +51,7 @@ const ribbons = [
   },
 ]
 
-export default function PackageWaves({ isRunning = true }) {
+export default function LayeredWaves({ isRunning = true }) {
   const instanceId = useId().replace(/:/g, '')
 
   return (

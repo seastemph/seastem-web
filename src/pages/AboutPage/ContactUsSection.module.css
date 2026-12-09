@@ -11,12 +11,12 @@
   scroll-margin-top: calc(var(--header-height) + 1rem);
 }
 
-.contours {
+.waves {
   position: absolute;
   right: -1px;
   bottom: -1px;
-  width: 24%;
-  aspect-ratio: 2.9;
+  width: 27%;
+  height: calc(100% + 2px);
   overflow: hidden;
   pointer-events: none;
 }
@@ -85,5 +85,9 @@
     gap: 1.4rem;
     padding-block-end: max(2.25rem, 8cqw);
   }
-  .contours { width: 32%; }
+  .waves {
+    width: 32%;
+    height: min(40%, 10rem);
+    mask-image: linear-gradient(to bottom, transparent, #000 30%);
+  }
 }

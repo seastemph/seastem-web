@@ -1,0 +1,31 @@
+.waves {
+  --wave-width: min(20.42cqi, 18.375rem);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  user-select: none;
+}
+
+.left, .right {
+  position: absolute;
+  top: calc(clamp(3.75rem, 12.92cqi, 11.625rem) - var(--wave-width) * 16 / 294);
+  display: block;
+  width: var(--wave-width);
+  height: auto;
+  overflow: hidden;
+}
+
+.left { left: 0; }
+.right { right: 0; }
+
+.waves[data-motion='running'] .surface,
+.waves[data-motion='paused'] .surface { filter: var(--wave-filter); }
+
+@container packages (width < 48rem) {
+  .waves { --wave-width: 11.64cqi; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .waves[data-motion] .surface { filter: none; }
+}

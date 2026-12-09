@@ -1,27 +1,29 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import SubscribeForm from './SubscribeForm.jsx'
-import SubscribeWave from './SubscribeWave.jsx'
+import LayeredWaves from '../../components/LayeredWaves.jsx'
 import styles from './SubscribeSection.module.css'
 
 export default function SubscribeSection() {
   const bannerRef = useRef(null)
+  const [isRunning, setIsRunning] = useState(false)
 
   useEffect(() => {
     const banner = bannerRef.current
-    if (typeof IntersectionObserver !== 'function') return
-
-    let inView = false
+    let inView = typeof IntersectionObserver !== 'function'
     const syncMotion = () => {
-      banner.style.setProperty('--wave-play-state', inView && !document.hidden ? 'running' : 'paused')
+      setIsRunning(inView && !document.hidden)
     }
-    const observer = new IntersectionObserver(([entry]) => {
-      inView = entry.isIntersecting
-      syncMotion()
-    })
-    observer.observe(banner)
+    const observer = typeof IntersectionObserver === 'function'
+      ? new IntersectionObserver(([entry]) => {
+          inView = entry.isIntersecting
+          syncMotion()
+        })
+      : null
+    observer?.observe(banner)
     document.addEventListener('visibilitychange', syncMotion)
+    syncMotion()
     return () => {
-      observer.disconnect()
+      observer?.disconnect()
       document.removeEventListener('visibilitychange', syncMotion)
     }
   }, [])
@@ -35,7 +37,7 @@ export default function SubscribeSection() {
           <p className={styles.description}>Get fresh insights, practical tips, and updates from SEASTEM straight to your inbox.</p>
         </div>
         <div className={styles.signup}><SubscribeForm /></div>
-        <SubscribeWave className={styles.wave} />
+        <div className={styles.wave} aria-hidden="true"><LayeredWaves isRunning={isRunning} /></div>
       </div>
     </section>
   )

@@ -1,11 +1,33 @@
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
-import ContactContours from './ContactContours.jsx'
+import LayeredWaves from '../../components/LayeredWaves.jsx'
 import styles from './ContactUsSection.module.css'
 
 export default function ContactUsSection() {
+  const sectionRef = useRef(null)
+  const [isRunning, setIsRunning] = useState(false)
+
+  useEffect(() => {
+    let visible = typeof IntersectionObserver !== 'function'
+    function syncMotion() { setIsRunning(visible && !document.hidden) }
+    const observer = typeof IntersectionObserver === 'function'
+      ? new IntersectionObserver(([entry]) => {
+          visible = entry.isIntersecting
+          syncMotion()
+        })
+      : null
+    observer?.observe(sectionRef.current)
+    document.addEventListener('visibilitychange', syncMotion)
+    syncMotion()
+    return () => {
+      observer?.disconnect()
+      document.removeEventListener('visibilitychange', syncMotion)
+    }
+  }, [])
+
   return (
-    <section id="get-in-touch" className={styles.section} aria-labelledby="about-contact-title">
-      <div className={styles.contours} aria-hidden="true"><ContactContours /></div>
+    <section ref={sectionRef} id="get-in-touch" className={styles.section} aria-labelledby="about-contact-title">
+      <div className={styles.waves} aria-hidden="true"><LayeredWaves isRunning={isRunning} /></div>
       <div className={styles.content}>
         <div>
           <p className={styles.eyebrow}>Work with Seastem</p>

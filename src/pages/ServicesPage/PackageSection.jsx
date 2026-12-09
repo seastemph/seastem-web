@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import PackageEstimator from '../../features/packages/PackageEstimator.jsx'
 import MarketingSelector from '../../features/marketing/MarketingSelector.jsx'
-import ribbon from '../../features/packages/package-ribbon.svg'
+import PackageSideWaves from './PackageSideWaves.jsx'
 import useServicesReveal from './useServicesReveal.js'
 import styles from './PackageSection.module.css'
 
@@ -79,8 +79,7 @@ export default function PackageSection({ packages, marketingPackages, initialSer
   return (
     <section id={preview ? undefined : 'packages'} className={styles.section} aria-labelledby={headingId}>
       <div className={styles.masthead} ref={ref}>
-        <img src={ribbon} alt="" className={styles.leftWave} width="224" height="440" />
-        <img src={ribbon} alt="" className={styles.rightWave} width="224" height="440" />
+        <PackageSideWaves />
         <header data-services-reveal="">
           <p className={styles.eyebrow}>The right support for your next wave</p>
           <h2 id={headingId}>Choose your next step</h2>
