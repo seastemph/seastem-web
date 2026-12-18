@@ -1,18 +1,18 @@
-import { useEffect, useRef, useState } from 'react'
-import { useBlocker } from 'react-router'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { NavLink, useBlocker, useMatch } from 'react-router'
 import PackageSection from '../ServicesPage/PackageSection.jsx'
 import PasswordSignIn from './PasswordSignIn.jsx'
 import ChangePassword from './ChangePassword.jsx'
 import PackageFields from './PackageFields.jsx'
 import MarketingFields from './MarketingFields.jsx'
+import { PortfolioAdmin } from './PortfolioAdmin.jsx'
+import { websiteServices } from '../../features/packages/definitions.js'
 import { marketingGroups, billingModes } from '../../features/marketing/definitions.js'
 import { prepareWebsiteDraft, prepareMarketingDraft, publicationStatus } from './adminCatalog.js'
 import styles from './AdminPage.module.css'
 
 const adminEndpoints = { website: '/api/admin/packages', marketing: '/api/admin/marketing-packages' }
-const packageNames = {
-  'landing-page': 'Landing Page', 'business-website': 'Business Website', 'booking-website': 'Booking Website',
-}
+const packageNames = Object.fromEntries(websiteServices.map(item => [item.id, item.name]))
 
 const emptyCatalogs = () => ({ website: { records: [], status: 'idle', error: '' }, marketing: { records: [], status: 'idle', error: '' } })
 const loadingCatalogs = previous => Object.fromEntries(Object.entries(previous).map(([key, value]) => [key, { ...value, status: 'loading', error: '' }]))
@@ -53,6 +53,13 @@ function keepValidSelections(previous, category, records) {
 }
 
 export default function AdminPage() {
+  const portfolio = Boolean(useMatch('/admin/portfolio'))
+  return <AdminWorkspace key={portfolio ? 'portfolio' : 'packages'} portfolio={portfolio} />
+}
+
+function AdminWorkspace({ portfolio }) {
+  const [portfolioDirty, setPortfolioDirty] = useState(false)
+  const warning = useRef(null)
   const [user, setUser] = useState(null)
   const [checkingSession, setCheckingSession] = useState(true)
   const [sessionFailed, setSessionFailed] = useState(false)
@@ -80,7 +87,8 @@ export default function AdminPage() {
   const draft = edit?.draft || record?.draft
   const planId = planSelections[editKey] ?? draft?.plans?.[0]?.id
   const stale = Boolean(conflicts[editKey] || (edit && record && edit.revision !== record.revision))
-  const hasEdits = Object.keys(edits).length > 0
+  const hasEdits = portfolioDirty || Object.keys(edits).length > 0
+  const canEdit = Boolean(user && !user.mustChangePassword && !showPassword)
   const navigation = useBlocker(hasEdits)
   const prepareDraft = marketing ? prepareMarketingDraft : prepareWebsiteDraft
   const availableRecords = marketing ? records.filter(item => item.draft.billing === billing) : records
@@ -106,7 +114,7 @@ export default function AdminPage() {
   }, [sessionAttempt])
 
   useEffect(() => {
-    if (!user || user.mustChangePassword) return
+    if (portfolio || !user || user.mustChangePassword) return
     let active = true
     const controller = new AbortController()
     for (const [key, url] of Object.entries(adminEndpoints)) {
@@ -123,7 +131,17 @@ export default function AdminPage() {
       })
     }
     return () => { active = false; controller.abort() }
-  }, [user])
+  }, [user, portfolio])
+
+  const onAuthError = useCallback(failure => {
+    if (failure.code === 'password_change_required') setUser(previous => previous && ({ ...previous, mustChangePassword: true }))
+    else setUser(null)
+    setError(failure.message || 'Sign in again to continue.')
+  }, [])
+
+  useEffect(() => {
+    if (navigation.state === 'blocked') warning.current?.showModal()
+  }, [navigation.state])
 
   useEffect(() => {
     if (!hasEdits) return
@@ -254,6 +272,7 @@ export default function AdminPage() {
     try {
       await requestCatalog({ url: '/api/admin/auth/logout', method: 'POST', body: {} })
       setUser(null)
+      setPortfolioDirty(false)
       setCatalogs(emptyCatalogs())
       setEdits({})
       setConflicts({})
@@ -273,12 +292,17 @@ export default function AdminPage() {
 
   return (
     <div className={styles.page}>
-      <div className={styles.container}>
+      <div className={portfolio ? styles.portfolioContainer : styles.container}>
         <header className={styles.header}>
-          <div>
+          {canEdit ? (
+            <nav className={styles.sections} aria-label="Staff editors">
+              <NavLink to="/admin" end>Packages</NavLink>
+              <NavLink to="/admin/portfolio">Portfolio</NavLink>
+            </nav>
+          ) : <div>
             <p className={styles.eyebrow}>Seastem admin</p>
-            <h1>Package editor</h1>
-          </div>
+            <h1>{portfolio ? 'Portfolio editor' : 'Package editor'}</h1>
+          </div>}
           {user && (
             <div className={styles.actions}>
               {!user.mustChangePassword && !showPassword && <button type="button" className={styles.secondary} disabled={Boolean(pending)} onClick={() => { clearMessages(); setShowPassword(true) }}>Change password</button>}
@@ -287,13 +311,13 @@ export default function AdminPage() {
           )}
         </header>
         {navigation.state === 'blocked' && (
-          <div className={styles.warning} role="alert">
-            <p>You have unsaved edits. Leave the editor?</p>
+          <dialog className={styles.leave} ref={warning} aria-labelledby="leave-editor" onCancel={() => navigation.reset()}>
+            <p id="leave-editor">You have unsaved edits. Leave the editor?</p>
             <div className={styles.actions}>
               <button type="button" className={styles.primary} onClick={() => navigation.reset()}>Keep editing</button>
               <button type="button" className={styles.secondary} onClick={() => navigation.proceed()}>Discard and leave</button>
             </div>
-          </div>
+          </dialog>
         )}
         {error && <p role="alert" className={styles.warning}>{error}</p>}
         {checkingSession ? (
@@ -301,7 +325,7 @@ export default function AdminPage() {
         ) : sessionFailed ? (
           <section className={styles.signIn}>
             <h2>Unable to check your session</h2>
-            <p>Retry to securely access the package editor.</p>
+            <p>Retry to access the staff editor.</p>
             <button type="button" className={styles.secondary} onClick={() => {
               setCheckingSession(true); setSessionFailed(false); setError(''); setSessionAttempt(value => value + 1)
             }}>Retry connection</button>
@@ -309,14 +333,15 @@ export default function AdminPage() {
         ) : !user ? (
           <section className={styles.signIn}>
             <h2>Staff sign-in</h2>
-            <p>Sign in to your Seastem account to edit and publish website and marketing packages.</p>
+            <p>Sign in to manage packages and portfolio projects.</p>
             {hasEdits && <p>Your unsaved edits are still here. Sign in again to continue.</p>}
             <PasswordSignIn onSignIn={signIn} busy={Boolean(pending)} />
         </section>
         ) : user.mustChangePassword || showPassword ? (
           <ChangePassword email={user.email} required={user.mustChangePassword} onChangePassword={changePassword}
             onCancel={() => { setShowPassword(false); clearMessages() }} busy={Boolean(pending)} />
-        ) : (<>
+        ) : portfolio ? null : (<>
+          <h1 className={styles.srOnly}>Package editor</h1>
           <div className={styles.catalogControls}>
             <div className={styles.tiers} role="group" aria-label="Package catalog">
               {[['website', 'Website Services'], ['marketing', 'Marketing Services']].map(([value, label]) => (
@@ -393,6 +418,11 @@ export default function AdminPage() {
             </div>
         )}
         </>)}
+        {portfolio && (canEdit || portfolioDirty || showPassword) && (
+          <div hidden={!canEdit}>
+            <PortfolioAdmin active={canEdit} onAuthError={onAuthError} onDirtyChange={setPortfolioDirty} />
+          </div>
+        )}
       </div>
       {user && !user.mustChangePassword && !showPassword && preview && draft && catalog.status === 'loaded' && (
         marketing ? <PackageSection key={editKey + ':' + planId} packages={[]} marketingPackages={[prepareDraft(draft)]}

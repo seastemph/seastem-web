@@ -1,3 +1,4 @@
+import { websiteServices } from './definitions.js'
 export { addonGroups } from './addonGroups.js'
 
 const addons = [
@@ -9,8 +10,7 @@ const addons = [
 ]
 
 const landingPage = {
-  id: 'landing-page',
-  name: 'Landing Page',
+  ...websiteServices[0],
   addons,
   tiers: [
     {
@@ -44,6 +44,5 @@ function makeUnpublishedWebsite(id, name) {
 
 export const packageSeeds = [
   landingPage,
-  makeUnpublishedWebsite('business-website', 'Business Website'),
-  makeUnpublishedWebsite('booking-website', 'Booking Website'),
+  ...websiteServices.slice(1).map(({ id, name }) => makeUnpublishedWebsite(id, name)),
 ]

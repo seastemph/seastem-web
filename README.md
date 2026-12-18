@@ -13,7 +13,7 @@ Open the local address printed by Vite. For a production build, run `npm run bui
 
 ## Deploy to Netlify
 
-The root `netlify.toml` configures Node.js 24, the `npm run build` command, and the `dist` publish directory. Deploy both the Vite build and Netlify Functions for the package catalog, editor, and contact integration.
+The root `netlify.toml` configures Node.js 24, the `npm run build` command, and the `dist` publish directory. Deploy both the Vite build and Netlify Functions for the package catalog, portfolio, staff editors, and contact integration.
 
 For a Git-connected deployment, commit `netlify.toml`, `public/_redirects`, and the existing `package-lock.json` alongside the source. If this project is inside a larger repository, set Netlify's base directory to the folder containing this `package.json`.
 
@@ -30,6 +30,27 @@ To send verified contact inquiries to the **EMAIL INQUIRIES** Google Sheet, foll
 Open `/services#packages` to use the estimator. Open `/admin` to sign in with your Seastem email and password, manage package drafts, preview them, and publish. Follow the [MongoDB, staff login, and first-publication setup](integrations/package-catalog/README.md). With no database configured, `npm run dev` offers a read-only preview using the supplied Landing Page prices.
 
 The Marketing Services tab supports monthly plans and one-time custom-quote services. Run `npm run marketing:seed` once for the intended database to add 22 editable offerings in seven unpublished groups. Monthly prices start at 0 until an admin enters positive PHP and USD prices. Review the suggested content in `/admin`, preview it, then publish each service/billing group. Seeding never replaces existing edits or publishes drafts.
+
+## Portfolio
+
+Sign in at `/admin` and choose **Portfolio**, or go straight to `/admin/portfolio`. Select **Add project**, enter a name and short description, and choose at least one service. Save a draft at any point. **Review project** opens the visitor view and **Publish project** makes it public. Edits to a published project stay private until **Publish changes**.
+
+- The public listing at `/portfolio` starts empty. No data seeding is required. A project with both website and marketing services appears in both filters and once under **All Projects**.
+- Choose, paste or drop JPG, PNG and WebP files. Select a thumbnail to set the cover. Under **Edit images**, adjust its crop, rearrange images, and describe each image before publishing. A project without images gets a Seastem cover.
+- **Project links** accepts external destinations, including Figma and PDF links. Check viewer access in a signed-out browser. Only use **Download PDF** for links that deliver a download. Select **More details** for the gallery layout, case study text, featured placement and display order.
+- **Unpublish** hides the project, its page and any images no longer used by other published projects. **Archive** also removes it from active work. Filter by **Archived** to restore it as a draft or permanently delete it.
+
+The editor reuses the [package staff session and MongoDB settings](integrations/package-catalog/README.md). The database user needs permission to create project records and indexes. Use a separate development database for each local machine because local images live on that machine. Check the site's Netlify Blobs availability and usage allowance before publishing the first gallery.
+
+| Environment | MongoDB collection | Image storage |
+| --- | --- | --- |
+| Local Vite dev server | `portfolio_projects_local` | Private, gitignored `.seastem-portfolio.local/` |
+| Non-production Netlify deploys | `portfolio_projects_preview` | `portfolio-preview` Blobs store |
+| Netlify production | `portfolio_projects` | `portfolio-production` Blobs store |
+
+Images are uploaded individually. The browser resizes large files to fit the 4 MiB upload limit. The server validates each image and generates a gallery WebP and a smaller card WebP. Unsaved uploads are eligible for cleanup after seven days. Later uploads trigger cleanup. Back up the database and its corresponding image store together.
+
+Run `node --test`, `npm run lint` and `npm run build` for local checks. The portfolio tests use isolated fixtures and a local Blobs emulator. The approved [layout and animation references](design/concepts/portfolio-page/PLAN.md) are excluded from the build.
 
 ## Organization
 
@@ -68,7 +89,7 @@ The About page ends with a navy “Work with Seastem” banner linking to /conta
 
 The Services hero leads into “Types of Services.” The package estimator follows its Website Services and Marketing Services rows. Older `/packages` links open the estimator. The marketing variant opens the Marketing Services row, where visitors can contact the team.
 
-Home, About Us, Services, and Contact use `index, follow`. The package editor, Portfolio, FAQs, and the not-found route use `noindex, follow`. Social labels remain unlinked until official destinations are supplied.
+Home, About Us, Services, Portfolio, published projects and Contact use `index, follow`. The staff editors, unavailable projects, FAQs and the not-found route use `noindex, follow`. Social labels remain unlinked until official destinations are supplied.
 
 ## Before production launch
 

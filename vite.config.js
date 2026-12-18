@@ -5,6 +5,13 @@ import { localPackageMiddleware } from './server/packages-local.mjs'
 
 // https://vite.dev/config/
 export default defineConfig({
+  server: {
+    fs: {
+      // Preserve Vite's default deny list when adding private, local Portfolio media.
+      deny: ['.env', '.env.*', '*.{crt,pem,key,p12,pfx,cer,der}', '.npmrc', '.yarnrc.yml', '**/.git/**', '**/.seastem-portfolio.local/**'],
+    },
+    watch: { ignored: ['**/.seastem-portfolio.local/**'] },
+  },
   plugins: [
     react(),
     {

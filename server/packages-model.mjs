@@ -1,4 +1,6 @@
-export const websiteTypes = ['landing-page', 'business-website', 'booking-website']
+import { websiteServices } from '../src/features/packages/definitions.js'
+
+export const websiteTypes = websiteServices.map(service => service.id)
 const tierIds = ['starter', 'best-offer', 'premium']
 const groupIds = ['design-content', 'development', 'optimization-support']
 

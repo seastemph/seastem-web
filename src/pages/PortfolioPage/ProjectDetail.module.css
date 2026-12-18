@@ -1,0 +1,159 @@
+.page {
+  width: min(var(--content-width), calc(100% - clamp(36px, 10vw, 140px)));
+  margin: clamp(1.25rem, 3vw, 3rem) auto clamp(3rem, 6vw, 6rem);
+  color: #0e3e61;
+}
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: .8rem;
+  min-height: 44px;
+  font-weight: 630;
+  text-decoration: none;
+  text-underline-offset: 4px;
+}
+.back:hover { text-decoration: underline; }
+.back svg { transform: rotate(180deg); width: 22px; }
+.back + .story { margin-top: clamp(1.3rem, 2vw, 2rem); }
+.message { padding: 5rem 0; text-align: center; }
+.story {
+  container-type: inline-size;
+  display: grid;
+  gap: clamp(2rem, 4.25vw, 4rem);
+  grid-template-columns: minmax(0, 1fr);
+  color: #0e3e61;
+  overflow-wrap: anywhere;
+}
+.story :where(p, h1, h2, h3, figure, blockquote) { margin: 0; }
+.intro { text-align: center; max-width: 61rem; margin-inline: auto; }
+.meta {
+  color: #39617c;
+  text-transform: uppercase;
+  font-size: clamp(.8rem, 1.5cqi, 1rem);
+  font-weight: 570;
+  letter-spacing: .13em;
+  margin-bottom: 1rem;
+}
+.intro .title {
+  font-size: clamp(2.1rem, 5.9cqi, 4.75rem);
+  font-weight: 820;
+  letter-spacing: -.04em;
+  line-height: 1.06;
+  text-wrap: balance;
+}
+.client { margin-top: .8rem; font-size: 1.125rem; }
+.tags, .links { display: flex; gap: .6rem; justify-content: center; flex-wrap: wrap; }
+.tags { margin-top: 1.35rem; }
+.tags span {
+  border-radius: .45rem;
+  padding: .45rem .8rem;
+  font-size: .91rem;
+  font-weight: 560;
+  background: #d3e8f4;
+}
+.summary {
+  margin: 1.35rem auto 0;
+  max-width: 42rem;
+  font-size: clamp(1.1rem, 2.1cqi, 1.55rem);
+  line-height: 1.45;
+  text-wrap: balance;
+  white-space: pre-line;
+}
+.grid, .full {
+  display: grid;
+  align-items: start;
+  gap: clamp(1rem, 2.25cqi, 1.8rem);
+  grid-template-columns: minmax(0, 1fr);
+}
+.grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@container (width < 640px) {
+  .grid { grid-template-columns: minmax(0, 1fr); }
+}
+.full { margin-inline: auto; max-width: 66rem; }
+.gallery figure { text-align: center; }
+.gallery figcaption { margin-top: .8rem; line-height: 1.5; color: #365e76; }
+.gallery .expand {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: 1rem;
+  overflow: hidden;
+  padding: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+.expand img { width: 100%; }
+.viewer {
+  width: min(96vw, 90rem);
+  max-width: 96vw;
+  max-height: 94dvh;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: #f9fcfe;
+  color: #0e3e61;
+}
+.viewer img { width: 100%; }
+.viewer::backdrop { background: #062b42dc; }
+.viewer form {
+  position: sticky;
+  top: 0;
+  padding: .5rem;
+  background: #f9fcfe;
+  text-align: right;
+}
+html:has(.viewer[open]) { overflow: hidden; }
+.controls {
+  display: flex;
+  gap: .4rem;
+  justify-content: center;
+  align-items: center;
+  margin: 0 auto 1.25rem;
+  flex-wrap: wrap;
+}
+.controls span { min-width: 5rem; text-align: center; }
+@container (width < 330px) {
+  .controls { font-size: .9rem; }
+  .controls span { min-width: 3.2rem; }
+}
+.controls button, .viewer button, .message button, .links a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .75rem;
+  background: #f9fcfe;
+  min-height: 44px;
+  padding: .6rem clamp(.65rem, 2cqi, 1.3rem);
+  border: 1px solid #0e3e61;
+  color: #0e3e61;
+  border-radius: .65rem;
+  font-weight: 610;
+  text-decoration: none;
+  cursor: pointer;
+}
+.links a { background: #0e3e61; color: white; padding: 1rem 1.5rem; }
+.links span { font-size: 1.3em; }
+.controls button:hover, .message button:hover, .viewer button:hover, .links a:hover {
+  background: #185576;
+  color: #fff;
+}
+.text {
+  width: min(100%, 49rem);
+  margin-inline: auto;
+}
+.text :is(h2, h3) {
+  font-size: clamp(1.5rem, 3.5cqi, 2.35rem);
+  letter-spacing: -.035em;
+  line-height: 1.2;
+}
+.text p, .text blockquote {
+  font-size: clamp(1rem, 1.8cqi, 1.2rem);
+  line-height: 1.7;
+  white-space: pre-line;
+  margin-top: 1rem;
+}
+.text blockquote {
+  border-inline-start: .25rem solid #69a3c1;
+  padding-inline-start: 1.3rem;
+  font-weight: 520;
+}

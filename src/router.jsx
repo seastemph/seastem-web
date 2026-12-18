@@ -8,6 +8,8 @@ import FAQsPage from './pages/FAQsPage/index.jsx'
 import ContactPage from './pages/ContactPage/index.jsx'
 import NotFoundPage from './pages/NotFoundPage/index.jsx'
 
+const adminComponent = () => import('./pages/AdminPage/index.jsx').then(module => module.default)
+
 const placeholderMetadata = (title) => ({
   title: `${title} | Seastem`,
   description: `The Seastem ${title.toLowerCase()} page is coming soon.`,
@@ -18,6 +20,7 @@ const router = createBrowserRouter([
   {
     path: '/',
     Component: MainLayout,
+    hydrateFallbackElement: <p role="status">Loading…</p>,
     children: [
       {
         index: true,
@@ -55,14 +58,40 @@ const router = createBrowserRouter([
       },
       {
         path: 'admin',
-        lazy: { Component: () => import('./pages/AdminPage/index.jsx').then(module => module.default) },
+        lazy: { Component: adminComponent },
         handle: {
           title: 'Package editor | Seastem',
           description: 'Manage Seastem website packages.',
           noindex: true,
         },
       },
-      { path: 'portfolio', Component: PortfolioPage, handle: placeholderMetadata('Portfolio') },
+      {
+        path: 'admin/portfolio',
+        lazy: { Component: adminComponent },
+        handle: {
+          title: 'Portfolio editor | Seastem',
+          description: 'Manage Seastem portfolio projects.',
+          noindex: true,
+        },
+      },
+      {
+        path: 'portfolio',
+        Component: PortfolioPage,
+        handle: {
+          title: 'Our Portfolio | Seastem',
+          description: 'Explore the websites, brands, and campaigns we’ve created at Seastem.',
+          noindex: false,
+        },
+      },
+      {
+        path: 'portfolio/:slug',
+        lazy: { Component: () => import('./pages/PortfolioPage/ProjectDetail.jsx').then(module => module.default) },
+        handle: {
+          title: 'Project | Seastem Portfolio',
+          description: 'Explore this project from Seastem’s portfolio.',
+          noindex: true,
+        },
+      },
       { path: 'faqs', Component: FAQsPage, handle: placeholderMetadata('FAQs') },
       {
         path: 'contact',

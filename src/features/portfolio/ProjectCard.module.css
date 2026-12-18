@@ -1,0 +1,136 @@
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 17px;
+  background: #f9fcfe;
+  box-shadow: 0 0 0 1px #afcddf;
+  color: #0e3e61;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.cover {
+  position: relative;
+  flex: none;
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  background: #e7f4fb;
+}
+
+.brand {
+  position: absolute;
+  top: 25.5%;
+  left: 22%;
+  width: 56%;
+  height: 26%;
+  background: #0e3e61;
+  mask: url('../../assets/brand/seastem-logo.svg') center / contain no-repeat;
+}
+
+.cover svg { position: absolute; bottom: 2%; width: 100%; height: 46%; }
+
+.caption {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: start;
+  padding: 23px 24px 25px;
+}
+
+.type {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #3a647f;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.dot { flex: none; height: 4px; width: 4px; border-radius: 50%; background: #6497af; }
+.dot + span { flex: none; }
+
+.caption h2 {
+  margin: 0 0 14px;
+  font-size: 28px;
+  font-weight: 790;
+  line-height: 1.2;
+  letter-spacing: -.035em;
+}
+
+.type + h2 { margin-top: 7px; }
+.tags { display: flex; flex-wrap: wrap; gap: 7px; }
+.tags span { background: #dfeff7; padding: 5px 10px; border-radius: 6px; font-size: 13px; font-weight: 550; }
+
+.caption p {
+  margin: 15px 0 20px;
+  color: #315772;
+  font-size: 16px;
+  line-height: 1.52;
+  text-wrap: pretty;
+}
+
+.view {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: auto;
+  color: inherit;
+  font-size: 17px;
+  font-weight: 650;
+  text-decoration: none;
+  text-underline-offset: 4px;
+  scroll-margin-block: calc(var(--header-height) + 1rem) 1.5rem;
+}
+
+.view svg { width: 23px; }
+a.view::after { content: ''; position: absolute; inset: 0; }
+.card:has(a:focus-visible) { outline: 3px solid #006b9e; outline-offset: 5px; }
+a.view:focus-visible { outline: none; }
+.view:hover, .view:focus-visible { text-decoration: underline; }
+
+@media (width < 1200px) {
+  .caption { padding: 21px; }
+  .caption h2 { font-size: 26px; }
+}
+
+@media (width < 700px) {
+  .caption { padding: 19px 20px 21px; }
+  .type { font-size: 11px; }
+  .caption h2 { margin-bottom: 11px; font-size: 25px; }
+  .type + h2 { margin-top: 6px; }
+  .tags span { font-size: 12px; padding: 5px 8px; }
+  .caption p { margin: 13px 0 17px; font-size: 15px; }
+  .view { font-size: 16px; }
+}
+
+.preview {
+  background: white;
+  box-shadow: 0 0 0 1px #bcd5e3;
+  border-radius: 12px;
+  line-height: 1.45;
+}
+
+.preview .caption { padding: 16px; gap: 10px; }
+.preview .type { font-size: 11px; font-weight: 630; color: #42647a; letter-spacing: .09em; gap: 4px; }
+.preview .dot { height: 2px; width: 2px; }
+.preview .caption h2 { font-size: 22px; font-weight: 780; line-height: 1.15; margin: 0; }
+.preview .tags { gap: 5px; }
+.preview .tags span { background: #d9effa; padding: 4px 8px; border-radius: 5px; font-size: 12px; font-weight: 540; }
+.preview .caption p { margin: 0; color: #42647a; font-size: 13px; line-height: 1.55; }
+.preview .view {
+  border: 0;
+  padding: 0 2px;
+  min-height: 36px;
+  font-size: 14px;
+  font-weight: 670;
+  gap: 3px;
+  background: transparent;
+  cursor: pointer;
+}
+.preview .view svg { width: 14px; }
